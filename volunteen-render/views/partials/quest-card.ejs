@@ -1,0 +1,24 @@
+<% const qc = q; const c = qc.category_color || '#12C9AE'; %>
+<a class="quest-card" href="/quests/<%= qc.id %>" style="--c:<%= c %>">
+  <div class="quest-cover">
+    <% if (qc.cover_path) { %><img src="<%= qc.cover_path %>" alt="" loading="lazy"><% } else { %><div class="cover-fallback" style="--c:<%= c %>"><%- icon(qc.category_icon || 'star', 72, c) %></div><% } %>
+    <div class="tl"><span class="chip cat" style="--c:<%= c %>"><%- icon(qc.category_icon || 'star', 12, c) %> <%= qc.category_name || 'Quest' %></span><% if (qc.featured) { %><span class="chip" style="color:var(--gold)">★ Featured</span><% } %></div>
+    <div class="tr">
+      <% if (qc.my_status && qc.my_status !== 'cancelled') { %><span class="status s-<%= qc.my_status %>"><%= qc.my_status === 'approved' ? "you're in" : qc.my_status %></span>
+      <% } else if (qc.isFull) { %><span class="status s-full">Full · waitlist</span><% } else { %><span class="status s-open">Open</span><% } %>
+    </div>
+  </div>
+  <div class="quest-body">
+    <h3><%= qc.title %></h3>
+    <p><%= qc.summary %></p>
+    <div class="meta">
+      <div><%- icon('clock', 14, '#9AA3C9') %> <%= fmtDate(qc.start_at) %> · <%= fmtTime(qc.start_at) %></div>
+      <div><%- icon('pin', 14, '#9AA3C9') %> <%= qc.location %><%= qc.format !== 'in_person' ? ' · ' + (qc.format === 'virtual' ? 'Virtual' : 'Hybrid') : '' %></div>
+      <% if (qc.partner_name) { %><div><%- icon('hands', 14, '#9AA3C9') %> <%= qc.partner_name %></div><% } %>
+    </div>
+    <div class="quest-foot">
+      <span class="row" style="gap:8px"><span class="diff d-<%= qc.difficulty %>"><i></i><i></i><i></i></span><span class="muted"><%= qc.difficulty[0].toUpperCase() + qc.difficulty.slice(1) %></span></span>
+      <span class="spots"><% if (qc.spotsLeft > 0) { %><b><%= qc.spotsLeft %></b><span class="muted">/<%= qc.capacity %> spots left</span><% } else { %><b style="color:var(--magenta)">Full</b> <span class="muted">· <%= qc.capacity %> spots</span><% } %></span>
+    </div>
+  </div>
+</a>

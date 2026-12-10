@@ -1,0 +1,34 @@
+<%
+const ACT = {
+  'registration.create': ['flag', '#12C9AE', 'registered for a Quest'], 'registration.cancel': ['flag', '#F43F5E', 'cancelled a registration'],
+  'registration.approve': ['flag', '#22C55E', 'approved a registration'], 'registration.reject': ['flag', '#F43F5E', 'rejected a registration'],
+  'registration.waitlist': ['list', '#3B82F6', 'waitlisted a registration'], 'registration.attend': ['users', '#3B82F6', 'confirmed attendance'],
+  'registration.no_show': ['users', '#F43F5E', 'marked a no-show'], 'registration.validate': ['trophy', '#FFC421', 'validated participation'],
+  'registration.unvalidate': ['trophy', '#9AA3C9', 'undid a validation'],
+  'quest.create': ['plus', '#FF1F7E', 'created a Quest'], 'quest.update': ['flag', '#FF1F7E', 'edited a Quest'], 'quest.published': ['flag', '#22C55E', 'published a Quest'],
+  'quest.draft': ['flag', '#9AA3C9', 'unpublished a Quest'], 'quest.cancelled': ['flag', '#F43F5E', 'cancelled a Quest'], 'quest.closed': ['lock', '#9AA3C9', 'closed a Quest'], 'quest.delete': ['flag', '#F43F5E', 'deleted a Quest'],
+  'member.active': ['users', '#22C55E', 'reactivated an account'], 'member.suspended': ['users', '#F43F5E', 'suspended an account'], 'member.role': ['shield', '#FFC421', 'changed a role'], 'member.consent': ['shield', '#FFC421', 'updated guardian consent'],
+  'badge.award': ['trophy', '#FFC421', 'awarded a badge'], 'badge.revoke': ['trophy', '#9AA3C9', 'revoked a badge'], 'badge.create': ['trophy', '#FFC421', 'created a badge'], 'badge.update': ['trophy', '#FFC421', 'edited a badge'],
+  'partner.create': ['hands', '#8B5CF6', 'added a partner'], 'partner.update': ['hands', '#8B5CF6', 'edited a partner'], 'partner.delete': ['hands', '#F43F5E', 'removed a partner'],
+  'content.update': ['gear', '#9AA3C9', 'updated site content'], 'demo.remove': ['gear', '#F43F5E', 'removed sample data'],
+  'report.export': ['download', '#22C55E', 'exported a report'], 'roster.export': ['download', '#22C55E', 'exported a roster'],
+  'auth.login': ['lock', '#9AA3C9', 'logged in'], 'auth.logout': ['lock', '#9AA3C9', 'logged out'], 'auth.signup': ['sprout', '#22C55E', 'joined VOLUNTEEN'], 'auth.password_change': ['lock', '#FFC421', 'changed their password'],
+};
+const entityLink = (a) => a.entity === 'quest' && a.entity_id ? `/hq/quests/${a.entity_id}/registrations` : (a.entity === 'partner' && a.entity_id ? `/hq/partners/${a.entity_id}` : null);
+%>
+<% if (!items.length) { %><p class="muted small" style="margin:0">No activity recorded yet.</p><% } else { %>
+<div class="timeline">
+  <% items.forEach(a => { const m = ACT[a.action] || ['star', '#9AA3C9', a.action]; const meta = parseJSON(a.meta, {}); const link = entityLink(a); %>
+    <div class="tl-item">
+      <span class="ico"><%- icon(m[0], 16, m[1]) %></span>
+      <div style="min-width:0">
+        <b><%= a.first_name ? a.first_name + ' ' + a.last_name : 'System' %> <span class="muted" style="font-weight:400"><%= m[2] %></span>
+        <% if (a.s_first && a.subject_user_id !== a.actor_id) { %><span class="muted" style="font-weight:400"> · </span><a href="/hq/members/<%= a.subject_user_id %>"><%= a.s_first %> <%= a.s_last %></a><% } %>
+        <% if (meta.title) { %><span class="muted" style="font-weight:400"> · <%= meta.title %></span><% } %>
+        <% if (link) { %> <a class="small" href="<%= link %>">view</a><% } %></b>
+        <small><%= timeAgo(a.created_at) %><%= meta.status ? ' · ' + meta.status : '' %><%= meta.hours ? ' · ' + meta.hours + 'h' : '' %></small>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<% } %>

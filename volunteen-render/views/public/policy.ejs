@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="page">
+  <div class="container prose">
+    <span class="eyebrow">// Policies</span>
+    <h1><%= title %></h1>
+    <p class="small dim">Baseline policy for the VOLUNTEEN platform. The organization should review it with legal counsel for its jurisdiction before launch.</p>
+    <% if (doc === 'terms') { %>
+      <h2>1. Who can join</h2>
+      <p>VOLUNTEEN is open to people aged 13 and over. Members under 18 must provide a parent or legal guardian's contact details, and the guardian's consent must be verified by our team before the member joins Quests that require it.</p>
+      <h2>2. Your account</h2>
+      <ul><li>Give accurate information, especially your date of birth and guardian details.</li><li>Keep your password private. You are responsible for activity on your account.</li><li>One account per person.</li></ul>
+      <h2>3. Registering for Quests</h2>
+      <ul><li>Register only for Quests you plan to attend, and cancel within the stated window if plans change.</li><li>Some Quests require HQ approval; registration does not guarantee a spot.</li><li>Follow the instructions of VOLUNTEEN coordinators and partner staff during activities.</li></ul>
+      <h2>4. Recognition</h2>
+      <p>Hours, levels and badges are recorded only after participation is validated by an authorized VOLUNTEEN administrator or supervisor. We may correct records that were validated by mistake.</p>
+      <h2>5. Conduct</h2>
+      <p>Respect other volunteers, partners and the communities we serve. Harassment, discrimination or unsafe behaviour may lead to suspension of your account.</p>
+      <h2>6. Changes</h2>
+      <p>We may update these terms. Significant changes will be announced on the platform.</p>
+    <% } else if (doc === 'privacy') { %>
+      <h2>What we collect</h2>
+      <ul><li>Account data: name, username, email, date of birth, general location (city/area only), optional photo, bio and interests.</li><li>Guardian contact details for members under 18.</li><li>Participation records: registrations, attendance, verified hours and achievements.</li></ul>
+      <h2>How we use it</h2>
+      <ul><li>To run Quests safely: rosters, supervision ratios, age checks and emergency contact with guardians.</li><li>To recognize your participation (Quest Log, levels, badges).</li><li>To produce aggregate impact statistics. Public statistics never identify individual members.</li></ul>
+      <h2>Who can see it</h2>
+      <ul><li><b>Other members cannot see your profile, contact details or history.</b> There is no member-to-member messaging.</li><li>Authorized VOLUNTEEN administrators and supervisors can see the data needed to manage Quests.</li><li>Partner organizations may receive a roster of first names for Quests you join, only for that activity.</li></ul>
+      <h2>Security</h2>
+      <p>Passwords are stored as salted hashes, sessions are protected, and administrative areas require role-based authorization.</p>
+      <h2>Your choices</h2>
+      <p>You can edit your profile at any time and permanently delete your account from Account settings. Guardians may contact us to review or delete a minor's data.</p>
+    <% } else { %>
+      <h2>Our commitment</h2>
+      <p>Many VOLUNTEEN members are minors. Their safety and wellbeing come before any activity, metric or badge.</p>
+      <h2>Supervision</h2>
+      <ul><li>Every in-person Quest has at least one designated adult coordinator, named in the Quest briefing's supervision section.</li><li>We aim for a minimum of one adult per eight volunteers, adjusted for the activity's risk.</li><li>Activities happen in public or partner-managed spaces, never in private homes.</li></ul>
+      <h2>Guardian consent</h2>
+      <ul><li>Members under 18 register with a parent or guardian's contact information.</li><li>Our team contacts the guardian and records verification before the member can join Quests that require consent.</li><li>Guardians are informed of the activity's place, schedule and supervision.</li></ul>
+      <h2>Communication</h2>
+      <ul><li>The platform has no direct messaging between members, or between members and unknown adults.</li><li>Official communication comes only from VOLUNTEEN HQ through platform notifications and official channels.</li></ul>
+      <h2>Healthy participation</h2>
+      <p>Members can hold a limited number of upcoming Quests at a time. Progression rewards validated participation, collaboration and responsibility — never risk-taking or excessive hours.</p>
+      <h2>Raising a concern</h2>
+      <p>If you feel unsafe or see something worrying, tell the Quest coordinator immediately or contact VOLUNTEEN HQ<%= site.contact_email ? ' at ' + site.contact_email : '' %>. In an emergency, contact local emergency services first.</p>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/footer') %>

@@ -1,0 +1,46 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="page">
+  <div class="container">
+    <div class="page-head"><div><span class="eyebrow">// Community</span><h1>Levels, badges &amp; belonging</h1><p>How progression works at VOLUNTEEN — and why it values responsibility over raw hours.</p></div></div>
+    <div class="split">
+      <div class="stack">
+        <div class="card"><h3>Community levels</h3>
+          <div class="levels">
+            <% LEVELS.slice(1).forEach(l => { const st = user ? (user.level > l.n ? 'done' : user.level === l.n ? 'current' : '') : ''; %>
+              <div class="level-row <%= st %>"><span class="lv">LV<%= l.n %></span><%- icon(l.icon, 30, ['#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E'][l.n-1]) %><div style="flex:1"><h4><%= l.name %></h4><p><%= l.rule %></p></div><% if (st === 'current') { %><span class="status s-completed">You</span><% } else if (st === 'done') { %><span class="status s-approved">Done</span><% } %></div>
+            <% }) %>
+          </div>
+        </div>
+        <div class="card"><h3>Badges you can earn</h3>
+          <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+            <% badges.forEach(b => { %><div class="badge-tile" style="--c:<%= b.color %>"><div class="medal"><%- icon(b.icon, 44, b.color) %></div><h4><%= b.name %></h4><p><%= b.description %></p><% if (b.criteria_type === 'manual') { %><div class="when">Awarded by HQ</div><% } %></div><% }) %>
+          </div>
+        </div>
+      </div>
+      <aside class="stack">
+        <div class="card corner"><h3>Fair play rules</h3>
+          <ul class="muted" style="padding-left:1.1em;margin:0;display:grid;gap:8px">
+            <li>Only participation validated by HQ counts toward levels and badges.</li>
+            <li>You can hold a limited number of upcoming Quests at once — rest and school come first.</li>
+            <li>Some badges recognize collaboration, safety and initiative, awarded by the team.</li>
+            <li>No public leaderboards. Your progress is yours, not a competition.</li>
+            <li>Profiles are private. Members can't message each other on the platform.</li>
+          </ul>
+        </div>
+        <div class="card"><h3>Stay connected</h3>
+          <p class="muted small">Community updates are shared through VOLUNTEEN's official channels, run by the HQ team.</p>
+          <div class="btn-row">
+            <% if (site.social_instagram) { %><a class="btn btn-sm" href="<%= site.social_instagram %>" target="_blank" rel="noopener">Instagram</a><% } %>
+            <% if (site.social_tiktok) { %><a class="btn btn-sm" href="<%= site.social_tiktok %>" target="_blank" rel="noopener">TikTok</a><% } %>
+            <% if (site.social_linkedin) { %><a class="btn btn-sm" href="<%= site.social_linkedin %>" target="_blank" rel="noopener">LinkedIn</a><% } %>
+            <% if (!site.social_instagram && !site.social_tiktok && !site.social_linkedin) { %><span class="small dim">Official channels coming soon.</span><% } %>
+          </div>
+        </div>
+        <% if (impact.volunteers) { %><div class="card stat"><div class="label">Volunteers with a validated Quest</div><div class="value grad-text"><%= impact.volunteers %></div></div><% } %>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

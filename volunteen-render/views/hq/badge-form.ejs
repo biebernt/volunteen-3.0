@@ -1,0 +1,39 @@
+<%- include('_top', { crumb: 'Achievements / ' + (b.id ? 'Edit' : 'New') }) %>
+<% const v = (k) => b[k] == null ? '' : b[k]; const isOn = (x) => x === true || x === 1 || x === '1' || x === 'on'; %>
+<a href="/hq/badges" class="small muted">← Achievements</a>
+<div class="page-head" style="margin-top:10px"><div><span class="eyebrow">// Badge</span><h1><%= b.id ? 'Edit ' + b.name : 'Create a badge' %></h1><p>Keep rules about participation, variety and responsibility — avoid rules that reward raw hours.</p></div></div>
+<% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert" style="margin-bottom:18px">Please fix the highlighted fields.</div><% } %>
+<form method="post" action="<%= b.id ? '/hq/badges/' + b.id : '/hq/badges' %>" class="split" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card form">
+    <%- include('../partials/field', { name: 'name', label: 'Name *', value: v('name'), attrs: 'required maxlength="60"' }) %>
+    <%- include('../partials/field', { name: 'description', label: 'Description *', value: v('description'), hint: 'What the member did to earn it.', attrs: 'required maxlength="200"' }) %>
+    <div class="grid g-3" style="gap:14px">
+      <div class="field<%= errors.criteria_type ? ' has-error' : '' %>"><label for="f-ct">Rule</label><select id="f-ct" name="criteria_type">
+        <% [['manual','Recognition — awarded by HQ'],['quests_completed','Completed N Quests'],['distinct_categories','Quests in N different causes'],['category_completed','N Quests in one cause'],['returning','Came back for Quest #N'],['organizer','Helped organize N Quests'],['leader','Led N Quests']].forEach(t => { %><option value="<%= t[0] %>" <%= b.criteria_type === t[0] ? 'selected' : '' %>><%= t[1] %></option><% }) %>
+      </select></div>
+      <%- include('../partials/field', { name: 'criteria_value', label: 'N', type: 'number', value: v('criteria_value'), attrs: 'min="1" max="100"' }) %>
+      <div class="field<%= errors.category_id ? ' has-error' : '' %>"><label for="f-cat">Cause (for “one cause” rule)</label><select id="f-cat" name="category_id"><option value="">—</option><% categories.forEach(c => { %><option value="<%= c.id %>" <%= String(b.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %></select><% if (errors.category_id) { %><span class="error"><%= errors.category_id %></span><% } %></div>
+    </div>
+    <div class="field<%= errors.icon ? ' has-error' : '' %>">
+      <span class="label">Icon</span>
+      <div class="icon-pick">
+        <% iconNames.forEach(n => { %><label title="<%= n %>"><input type="radio" name="icon" value="<%= n %>" <%= b.icon === n ? 'checked' : '' %>><span><%- icon(n, 28, b.color && /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : '#FFC21A') %></span></label><% }) %>
+      </div>
+      <% if (errors.icon) { %><span class="error"><%= errors.icon %></span><% } %>
+    </div>
+    <div class="row wrap" style="gap:20px">
+      <div class="field<%= errors.color ? ' has-error' : '' %>"><label for="f-color">Colour</label><input id="f-color" type="color" name="color" value="<%= /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : '#FFC21A' %>"><% if (errors.color) { %><span class="error"><%= errors.color %></span><% } %></div>
+      <label class="check" style="align-self:end"><input type="checkbox" name="active" <%= isOn(b.active) ? 'checked' : '' %>> Active (visible and awardable)</label>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save badge</button></div>
+  </div>
+  <aside class="card" style="text-align:center">
+    <div class="badge-tile" style="--c:<%= /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : '#FFC21A' %>;border:0">
+      <div class="medal"><%- icon(b.icon || 'star', 44, /^#[0-9a-fA-F]{6}$/.test(b.color) ? b.color : '#FFC21A') %></div>
+      <h4><%= b.name || 'Badge name' %></h4><p><%= b.description || 'Description' %></p>
+    </div>
+    <p class="small dim" style="margin:10px 0 0">Saving an automatic rule re-checks every member with validated Quests.</p>
+  </aside>
+</form>
+<%- include('_bottom') %>

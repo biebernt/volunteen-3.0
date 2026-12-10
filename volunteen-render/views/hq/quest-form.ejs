@@ -1,0 +1,83 @@
+<%- include('_top', { crumb: q.id ? 'Quests / Edit' : 'Quests / New' }) %>
+<% const v = (k) => q[k] == null ? '' : q[k]; const chk = (k) => (q[k] === true || q[k] === 1 || q[k] === '1' || q[k] === 'on') ? 'checked' : '';
+   const sel = (k, val) => String(q[k]) === String(val) ? 'selected' : ''; %>
+<a href="<%= q.id ? '/hq/quests/' + q.id + '/registrations' : '/hq/quests' %>" class="small muted">← Back</a>
+<div class="page-head" style="margin-top:10px">
+  <div><span class="eyebrow">// <%= q.id ? 'Edit Quest' : 'New Quest' %></span><h1><%= q.id ? q.title : 'Design a new Quest' %></h1><p>Write the mission briefing members will read before joining. Fields marked * are required.</p></div>
+  <% if (q.id) { %><span class="status s-<%= q.status %>"><%= q.status %></span><% } %>
+</div>
+<% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert" style="margin-bottom:18px">Please fix the highlighted fields<%= errors.cover ? ' (re-select the cover image if you chose one)' : '' %>.</div><% } %>
+
+<form method="post" action="<%= q.id ? '/hq/quests/' + q.id : '/hq/quests' %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="form" novalidate>
+  <div class="split">
+    <div class="stack">
+      <div class="card form">
+        <h3 style="margin:0">Briefing</h3>
+        <%- include('../partials/field', { name: 'title', label: 'Quest title *', value: v('title'), attrs: 'required maxlength="120" placeholder="e.g. Mangrove clean-up at Costa del Este"' }) %>
+        <%- include('../partials/field', { name: 'summary', label: 'Short description *', value: v('summary'), hint: 'Shown on Quest cards (10–240 characters).', attrs: 'required maxlength="240"' }) %>
+        <%- include('../partials/field', { name: 'description', label: 'Full description *', type: 'textarea', rows: 6, value: v('description'), attrs: 'required maxlength="6000"' }) %>
+        <div class="grid g-2" style="gap:14px">
+          <%- include('../partials/field', { name: 'objectives', label: 'Mission objectives', type: 'textarea', value: v('objectives'), hint: 'One per line.', attrs: 'maxlength="3000"' }) %>
+          <%- include('../partials/field', { name: 'tasks', label: 'What volunteers will do', type: 'textarea', value: v('tasks'), hint: 'One per line.', attrs: 'maxlength="3000"' }) %>
+          <%- include('../partials/field', { name: 'requirements', label: 'Requirements', type: 'textarea', value: v('requirements'), hint: 'One per line.', attrs: 'maxlength="3000"' }) %>
+          <%- include('../partials/field', { name: 'what_to_bring', label: 'What to bring', type: 'textarea', value: v('what_to_bring'), hint: 'One per line.', attrs: 'maxlength="3000"' }) %>
+        </div>
+      </div>
+
+      <div class="card form" style="border-color:rgba(255,196,33,.35)">
+        <h3 style="margin:0"><%- icon('cross', 20, '#22C55E') %> Safety &amp; safeguarding</h3>
+        <%- include('../partials/field', { name: 'safety_info', label: 'Safety information *', type: 'textarea', value: v('safety_info'), hint: 'One point per line: hazards, weather, first aid, meeting point, emergency contact procedure.', attrs: 'required maxlength="3000"' }) %>
+        <%- include('../partials/field', { name: 'supervision_info', label: 'Adult supervision *', type: 'textarea', rows: 2, value: v('supervision_info'), hint: 'Who supervises on site and the adult-to-volunteer ratio.', attrs: 'required maxlength="1000"' }) %>
+        <div class="grid g-2" style="gap:14px">
+          <%- include('../partials/field', { name: 'min_age', label: 'Minimum age *', type: 'number', value: v('min_age'), attrs: 'min="13" max="99" required' }) %>
+          <div class="field" style="align-self:end"><label class="check"><input type="checkbox" name="requires_guardian_consent" <%= chk('requires_guardian_consent') %>> <span>Under-18s need verified guardian consent<br><span class="hint">Strongly recommended for all in-person Quests.</span></span></label></div>
+        </div>
+      </div>
+
+      <div class="card form">
+        <h3 style="margin:0">Logistics</h3>
+        <div class="grid g-2" style="gap:14px">
+          <%- include('../partials/field', { name: 'start_at', label: 'Starts *', type: 'datetime-local', value: v('start_at'), attrs: 'required' }) %>
+          <%- include('../partials/field', { name: 'end_at', label: 'Ends *', type: 'datetime-local', value: v('end_at'), attrs: 'required' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'location', label: 'Location *', value: v('location'), hint: 'Meeting point members will see. Use a public place.', attrs: 'required maxlength="160"' }) %>
+        <div class="grid g-3" style="gap:14px">
+          <div class="field<%= errors.format ? ' has-error' : '' %>"><label for="f-format">Format</label><select id="f-format" name="format"><option value="in_person" <%= sel('format','in_person') %>>In person</option><option value="virtual" <%= sel('format','virtual') %>>Virtual</option><option value="hybrid" <%= sel('format','hybrid') %>>Hybrid</option></select></div>
+          <div class="field"><label for="f-type">Activity type</label><select id="f-type" name="activity_type"><% [['field','Field action'],['event','Event'],['workshop','Workshop'],['campaign','Campaign'],['ongoing','Ongoing program']].forEach(t => { %><option value="<%= t[0] %>" <%= sel('activity_type', t[0]) %>><%= t[1] %></option><% }) %></select></div>
+          <div class="field"><label for="f-diff">Difficulty</label><select id="f-diff" name="difficulty"><% ['easy','medium','hard'].forEach(t => { %><option value="<%= t %>" <%= sel('difficulty', t) %>><%= t[0].toUpperCase() + t.slice(1) %></option><% }) %></select></div>
+          <%- include('../partials/field', { name: 'capacity', label: 'Participant limit *', type: 'number', value: v('capacity'), attrs: 'min="1" max="1000" required' }) %>
+          <%- include('../partials/field', { name: 'planned_hours', label: 'Planned hours *', type: 'number', value: v('planned_hours'), hint: 'Default hours when validating.', attrs: 'min="0.25" max="24" step="0.25" required' }) %>
+          <%- include('../partials/field', { name: 'cancel_deadline_hours', label: 'Cancel deadline (h before)', type: 'number', value: v('cancel_deadline_hours'), attrs: 'min="0" max="336"' }) %>
+        </div>
+        <label class="check"><input type="checkbox" name="requires_approval" <%= chk('requires_approval') %>> <span>HQ reviews applications before confirming spots<br><span class="hint">Otherwise members are confirmed instantly while spots last; extra sign-ups go to the waiting list.</span></span></label>
+      </div>
+    </div>
+
+    <aside class="stack sticky">
+      <div class="card form">
+        <h4 style="margin:0">Classification</h4>
+        <div class="field<%= errors.category_id ? ' has-error' : '' %>"><label for="f-cat">Category *</label><select id="f-cat" name="category_id" required><option value="">Choose…</option><% categories.forEach(c => { %><option value="<%= c.id %>" <%= sel('category_id', c.id) %>><%= c.name %></option><% }) %></select><% if (errors.category_id) { %><span class="error"><%= errors.category_id %></span><% } %></div>
+        <div class="field<%= errors.partner_id ? ' has-error' : '' %>"><label for="f-partner">Partner organization</label><select id="f-partner" name="partner_id"><option value="">VOLUNTEEN (no partner)</option><% partners.forEach(p => { %><option value="<%= p.id %>" <%= sel('partner_id', p.id) %>><%= p.name %><%= p.status !== 'active' ? ' (' + p.status + ')' : '' %></option><% }) %></select><% if (errors.partner_id) { %><span class="error"><%= errors.partner_id %></span><% } %><% if (isAdmin) { %><span class="hint"><a href="/hq/partners/new" target="_blank">+ Add a partner</a></span><% } %></div>
+        <label class="check"><input type="checkbox" name="featured" <%= chk('featured') %>> Feature on the home page</label>
+      </div>
+      <div class="card form">
+        <h4 style="margin:0">Cover image</h4>
+        <img id="cover-prev" class="cover-preview" src="<%= q.cover_path || '' %>" alt="" <%= q.cover_path ? '' : 'hidden' %>>
+        <div class="field<%= errors.cover ? ' has-error' : '' %>"><input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="#cover-prev" aria-label="Cover image"><span class="hint">JPG, PNG, WEBP or GIF · max 3 MB · 16:9 works best. Without one, the category art is used.</span><% if (errors.cover) { %><span class="error"><%= errors.cover %></span><% } %></div>
+        <% if (q.cover_path) { %><label class="check small"><input type="checkbox" name="remove_cover"> Remove current cover</label><% } %>
+      </div>
+      <div class="card form">
+        <h4 style="margin:0">Save</h4>
+        <% if (!q.id || q.status === 'draft') { %>
+          <button class="btn btn-primary" type="submit" name="action" value="publish"><%- icon('flag', 14, '#fff') %> Save &amp; publish</button>
+          <button class="btn" type="submit" name="action" value="draft">Save as draft</button>
+        <% } else { %>
+          <button class="btn btn-primary" type="submit" name="action" value="save">Save changes</button>
+          <% if (q.status === 'published') { %><button class="btn btn-ghost" type="submit" name="action" value="draft">Save &amp; unpublish</button><% } %>
+          <p class="small dim" style="margin:0">Registered volunteers are notified if the date, time or location changes.</p>
+        <% } %>
+      </div>
+    </aside>
+  </div>
+</form>
+<%- include('_bottom') %>

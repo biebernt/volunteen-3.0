@@ -1,0 +1,119 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main>
+  <section class="hero">
+    <div class="grid-floor"></div>
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">▶ Youth volunteering, levelled up</span>
+        <h1><%= site.hero_title %></h1>
+        <p class="lead"><%= site.hero_subtitle %></p>
+        <div class="btn-row">
+          <a class="btn btn-primary btn-lg" href="/quests">Explore Quests →</a>
+          <a class="btn btn-lg" href="<%= user ? '/dashboard' : '/join' %>"><%= user ? 'Go to my dashboard' : 'Join the Community' %></a>
+        </div>
+        <p class="small dim" style="margin-top:18px">Ages 13+ · Adult-supervised activities · Free to join</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="ring"></div><div class="ring r2"></div>
+        <div class="logo-big"><img src="/static/img/logo.png" alt=""></div>
+        <div class="float-card f1"><%- icon('flag', 28, '#FFC421') %><div><small class="muted">Achievement</small><b>First Quest</b></div></div>
+        <div class="float-card f2"><%- icon('leaf', 28, '#22C55E') %><div><small class="muted">New Quest</small><b>Beach clean-up</b></div></div>
+        <div class="float-card f3"><%- icon('star', 22, '#12C9AE') %><div style="min-width:120px"><small class="muted">Explorer · 2/3</small><div class="xp thin" style="margin-top:4px"><span style="width:66%"></span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track">
+    <% for (let k = 0; k < 2; k++) { categories.forEach(c => { %><span><%- icon(c.icon, 22, c.color) %> <%= c.name %></span><% }) } %>
+  </div></div>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="grid g-2" style="align-items:center;gap:48px">
+        <div>
+          <span class="eyebrow">// About VOLUNTEEN</span>
+          <h2>More than volunteering. <span class="grad-text">A movement.</span></h2>
+          <p class="muted" style="font-size:1.08rem"><%= site.difference %></p>
+          <a class="btn btn-ghost" href="/about">Read our story →</a>
+        </div>
+        <div class="grid g-2">
+          <div class="card corner"><%- icon('flag', 30, '#12C9AE') %><h4 style="margin-top:12px">Mission</h4><p class="muted small" style="margin:0"><%= site.mission %></p></div>
+          <div class="card corner"><%- icon('compass', 30, '#FF1F7E') %><h4 style="margin-top:12px">Vision</h4><p class="muted small" style="margin:0"><%= site.vision %></p></div>
+          <div class="card" style="grid-column:1/-1"><h4><%- icon('star', 18, '#FFC421') %> Our values</h4><div class="tag-list"><% site.values.split('|').filter(Boolean).forEach(v => { %><span class="chip"><%= v.trim() %></span><% }) %></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" style="background:var(--bg-2);border-block:1px solid var(--line)">
+    <div class="container">
+      <span class="eyebrow">// How it works</span>
+      <h2>Five steps. One real impact.</h2>
+      <p class="muted" style="max-width:620px;margin-bottom:34px">Every Quest is a real activity run with partner organizations and supervised by adults from our team.</p>
+      <div class="steps">
+        <% [['compass','#12C9AE','Discover a Quest','Browse missions by cause, date, place and difficulty.'],['book','#3B82F6','Read the briefing','Objectives, tasks, what to bring and safety info — no surprises.'],['people','#8B5CF6','Participate','Show up, team up and do the work with supervised crews.'],['flag','#FF1F7E','Complete the Quest','HQ confirms attendance and validates your hours.'],['trophy','#FFC421','Earn & track','Unlock badges, level up and watch your impact grow.']].forEach((s, i) => { %>
+          <div class="step"><span class="num">STEP 0<%= i + 1 %></span><div style="margin-top:12px"><%- icon(s[0], 34, s[1]) %></div><h4><%= s[2] %></h4><p><%= s[3] %></p></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="page-head"><div><span class="eyebrow">// Featured Quests</span><h2 style="margin:0">Pick your next side quest</h2></div><a class="btn" href="/quests">See all Quests →</a></div>
+      <% if (featured.length) { %>
+        <div class="grid g-3"><% featured.forEach(q => { %><%- include('../partials/quest-card', { q }) %><% }) %></div>
+      <% } else { %>
+        <%- include('../partials/empty', { ico: 'compass', heading: 'New Quests are being prepared', text: 'Our team is lining up the next missions with partner organizations. Join now and be the first to know.', cta: 'Join the Community', ctaHref: '/join' }) %>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--bg-2);border-block:1px solid var(--line)">
+    <div class="container grid g-2" style="gap:48px;align-items:center">
+      <div>
+        <span class="eyebrow">// Community levels</span>
+        <h2>Level up by showing up — responsibly.</h2>
+        <p class="muted">Progress comes from validated participation, teamwork and responsibility, not from piling up hours. Members can hold a limited number of upcoming Quests at a time, because rest matters too.</p>
+        <div class="tag-list" style="margin:18px 0 22px"><% badges.forEach(b => { %><span class="chip" title="<%= b.description %>"><%- icon(b.icon, 14, b.color) %> <%= b.name %></span><% }) %></div>
+        <a class="btn btn-ghost" href="/community">Explore levels &amp; badges →</a>
+      </div>
+      <div class="levels">
+        <% LEVELS.slice(1).forEach(l => { %>
+          <div class="level-row"><span class="lv">LV<%= l.n %></span><%- icon(l.icon, 30, ['#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E'][l.n-1]) %><div><h4><%= l.name %></h4><p><%= l.rule %></p></div></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="impact">
+    <div class="container">
+      <span class="eyebrow">// Real impact</span>
+      <h2>Counted, not invented.</h2>
+      <p class="muted" style="max-width:640px">These numbers come straight from validated Quest records. Every hour shown here was confirmed by our team.</p>
+      <% if (impact.completions > 0) { %>
+        <div class="grid g-4" style="margin-top:28px">
+          <div class="card stat"><div class="label"><%- icon('clock', 16, '#12C9AE') %> Verified hours</div><div class="value"><%= Math.round(impact.hours * 10) / 10 %></div></div>
+          <div class="card stat"><div class="label"><%- icon('users', 16, '#FF1F7E') %> Volunteers</div><div class="value"><%= impact.volunteers %></div></div>
+          <div class="card stat"><div class="label"><%- icon('flag', 16, '#FFC421') %> Quests completed</div><div class="value"><%= impact.quests_done %></div></div>
+          <div class="card stat"><div class="label"><%- icon('hands', 16, '#8B5CF6') %> Active partners</div><div class="value"><%= impact.partners %></div></div>
+        </div>
+      <% } else { %>
+        <div class="card" style="margin-top:28px;text-align:center;padding:36px"><%- icon('sprout', 44, '#22C55E') %><h3 style="margin-top:14px">Our impact counter starts with you</h3><p class="muted" style="margin:0">We only publish verified numbers. The first validated Quests will appear here.</p></div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="card glow" style="text-align:center;padding:48px 24px;background:var(--grad-soft),var(--surface)">
+        <h2>I want to be part of this.</h2>
+        <p class="muted" style="max-width:520px;margin:0 auto 24px">Create your free account, set your interests and discover your next Quest.</p>
+        <div class="btn-row" style="justify-content:center"><a class="btn btn-primary btn-lg" href="<%= user ? '/quests' : '/join' %>"><%= user ? 'Find my next Quest' : 'Join the Community' %></a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

@@ -1,0 +1,33 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<% const NI = { welcome: ['sprout','#22C55E'], registration: ['flag','#12C9AE'], badge: ['trophy','#FFC421'], level: ['crown','#FF1F7E'], quest: ['compass','#3B82F6'], consent: ['shield','#FFC421'] }; %>
+<main class="page">
+  <div class="container" style="max-width:820px">
+    <div class="page-head">
+      <div><span class="eyebrow">// Inbox</span><h1>Notifications</h1><p>Updates from HQ about your Quests, badges and account.</p></div>
+      <% if (unread) { %>
+        <form method="post" action="/notifications/read" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm" type="submit">Mark all as read</button></form>
+      <% } %>
+    </div>
+    <% if (items.length) { %>
+      <div class="timeline">
+        <% items.forEach(n => { const ni = NI[n.kind] || ['star','#9AA3C9']; %>
+          <div class="tl-item <%= n.read_at ? '' : 'unread' %>" style="padding:14px 16px">
+            <span class="ico"><%- icon(ni[0], 18, ni[1]) %></span>
+            <div style="flex:1;min-width:0">
+              <b><%= n.title %></b>
+              <% if (n.body) { %><div class="small muted" style="margin:2px 0 4px"><%= n.body %></div><% } %>
+              <small><%= timeAgo(n.created_at) %></small>
+            </div>
+            <% if (n.link) { %><a class="btn btn-sm btn-ghost" href="<%= n.link.startsWith('/') && !n.link.startsWith('//') ? n.link : '/' %>">Open</a><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <%- include('../partials/empty', { ico: 'bolt', heading: 'No notifications yet', text: 'When HQ confirms a registration or you unlock a badge, you will see it here.' }) %>
+    <% } %>
+    <p class="small dim" style="margin-top:24px">VOLUNTEEN has no direct messaging between members. All communication comes from the HQ team.</p>
+  </div>
+</main>
+<%- include('../partials/footer') %>

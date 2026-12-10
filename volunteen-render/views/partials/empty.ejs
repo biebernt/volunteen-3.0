@@ -1,0 +1,6 @@
+<div class="empty">
+  <%- icon(locals.ico || 'compass', 48, locals.color || '#6B739A') %>
+  <h3><%= heading %></h3>
+  <p><%= text %></p>
+  <% if (locals.cta) { %><a class="btn btn-primary" href="<%= ctaHref %>"><%= cta %></a><% } %>
+</div>

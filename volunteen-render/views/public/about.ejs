@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="page">
+  <div class="container">
+    <div class="page-head"><div><span class="eyebrow">// About</span><h1>VOLUNTEEN = Volunteer + Teen</h1><p>More than volunteering. A community, an experience, and a movement.</p></div></div>
+    <div class="grid g-3">
+      <div class="card corner"><%- icon('flag', 34, '#12C9AE') %><h3 style="margin-top:12px">Mission</h3><p class="muted"><%= site.mission %></p></div>
+      <div class="card corner"><%- icon('compass', 34, '#FF1F7E') %><h3 style="margin-top:12px">Vision</h3><p class="muted"><%= site.vision %></p></div>
+      <div class="card corner"><%- icon('star', 34, '#FFC421') %><h3 style="margin-top:12px">What makes us different</h3><p class="muted"><%= site.difference %></p></div>
+    </div>
+    <div class="card" style="margin-top:20px"><h3>Our values</h3><div class="grid g-3"><% site.values.split('|').filter(Boolean).forEach((v, i) => { %><div class="row"><%- icon(['heart','cross','people','compass','shield','bolt'][i % 6], 24, ['#FF1F7E','#22C55E','#12C9AE','#3B82F6','#FFC421','#8B5CF6'][i % 6]) %><b><%= v.trim() %></b></div><% }) %></div></div>
+    <div class="grid g-2" style="margin-top:20px">
+      <div class="card"><h3>Youth-led. Adult-supervised.</h3><p class="muted">Young people shape our Quests, and every in-person activity runs with adult coordinators from our team and partner staff. Members under 18 join supervised Quests only after their guardian's consent is verified.</p><a href="/safeguarding">Read our safeguarding policy →</a></div>
+      <div class="card" id="contact"><h3>Contact</h3>
+        <% if (site.contact_email || site.contact_location) { %>
+          <% if (site.contact_email) { %><p><b>Email:</b> <a href="mailto:<%= site.contact_email %>"><%= site.contact_email %></a></p><% } %>
+          <% if (site.contact_location) { %><p><b>Based in:</b> <span class="muted"><%= site.contact_location %></span></p><% } %>
+        <% } else { %><p class="muted">Contact details will be published here by the HQ team.</p><% } %>
+        <p class="small dim">Partner organizations interested in hosting a Quest are welcome to reach out.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

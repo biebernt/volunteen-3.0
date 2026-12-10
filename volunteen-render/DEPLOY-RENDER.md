@@ -1,0 +1,214 @@
+# Deploying VOLUNTEEN on Render
+
+This guide gets VOLUNTEEN online at a real address, with the database and uploaded
+images stored on a disk that survives deploys and restarts.
+
+Total time: about 20 minutes. Everything below happens in your browser.
+
+---
+
+## What you need
+
+1. A **GitHub** account (free) — Render deploys from a GitHub repository.
+2. A **Render** account (free to create) at <https://dashboard.render.com>.
+3. A **payment card** on Render. The service needs a *paid* instance type
+   (`0.5c-512mb`, about **$7/month**) plus a 1 GB disk (`$0.25/month`).
+
+> **Why paid?** Render's free web services have a temporary filesystem and cannot
+> attach a disk. On a free instance your SQLite database and every uploaded image
+> would disappear on each deploy or restart. There is no way around this for this
+> app — it is not a serverless app.
+
+Files already added to this project:
+
+- `render.yaml` — tells Render how to build and run the app, where the disk goes
+  and which environment variables to set.
+- `.gitignore` — already excludes `node_modules/`, `.env`, the local database and
+  uploads, so nothing private gets pushed to GitHub.
+
+---
+
+## Step 1 — Put the code on GitHub
+
+**Easiest way (no terminal):**
+
+1. Unzip `volunteen-render.zip` (the clean copy in this chat, without
+   `node_modules`) somewhere on your computer.
+2. Go to <https://github.com/new>, name the repository `volunteen`, keep it
+   **Private**, and click *Create repository*.
+3. On the new empty repository page click **uploading an existing file**.
+4. Open the unzipped folder, select **everything inside it** (not the folder
+   itself), and drag it into the browser window. Wait for the upload, then click
+   *Commit changes*.
+
+You should end up with `package.json`, `src/`, `views/`, `public/`, `render.yaml`
+etc. all at the top level of the repository.
+
+**Command-line way (if you prefer):**
+
+```bash
+cd volunteen
+git init
+git add .
+git commit -m "VOLUNTEEN"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/volunteen.git
+git push -u origin main
+```
+
+---
+
+## Step 2 — Create the service from the Blueprint
+
+1. In the Render Dashboard click **New → Blueprint**.
+2. Connect GitHub if asked, then pick the `volunteen` repository and click
+   **Connect**.
+3. Render reads `render.yaml` and shows a preview: one web service named
+   `volunteen`, one disk, and the environment variables. Click **Apply** /
+   **Create resources**.
+
+If Render asks for payment details, add them now. If it offers a plan choice,
+keep `0.5c-512mb` — a free plan cannot have a disk.
+
+Render now builds and starts the app. This takes a few minutes. In the service's
+**Logs** tab you should see npm installing packages, then:
+
+```
+VOLUNTEEN running on http://localhost:10000 (production)
+No admin yet. Create one with:  npm run create-admin
+```
+
+When the status turns **Live**, open the `https://volunteen-xxxx.onrender.com`
+address at the top of the page. The public site should load.
+
+---
+
+## Step 3 — Create your admin account
+
+The database is brand new and empty, so there is no way to log in yet.
+
+1. Open your service in Render and go to the **Shell** tab
+   (available on paid services).
+2. Paste this, replacing the email, name, username and birth date with your own,
+   and replacing the password with a new one (10+ characters, at least one letter
+   and one number). Keep the `ADMIN_PASSWORD=` prefix on the same line so the
+   password is never stored in your Render settings:
+
+```bash
+ADMIN_PASSWORD='PickAStrongPass123' npm run create-admin -- --email you@example.org --first Ana --last Perez --username ana --birthdate 1990-04-02
+```
+
+You should see: `✔ Admin created: you@example.org.`
+
+3. Go to `https://your-service.onrender.com/login`, sign in with that email and
+   password. You land in **VOLUNTEEN HQ**.
+
+> Creating an admin from the Shell works because the Shell runs inside the live
+> instance, where the disk is mounted. It cannot be done during the build step —
+> builds run on separate machine without the disk.
+
+---
+
+## Step 4 — First checks
+
+- Public pages: `/`, `/quests`, `/community`, `/about`, `/terms`, `/privacy`, `/safeguarding`.
+- Create one Quest in **HQ → Quests → New Quest**, publish it, then open
+  `/quests` in an incognito window and confirm it is visible.
+- Sign up a test member from `/join`, register for the Quest, then run it through
+  **HQ → Registrations → Applications → Attendance → Validation** to confirm
+  levels and badges update.
+- Upload a cover image on a Quest or partner, and confirm it displays. Files land
+  in `/var/data/uploads`.
+
+**Do not run `npm run seed:demo` on the production database.** The sample data is
+for local testing only. (Nothing was seeded in the copy you are deploying.)
+
+---
+
+## Environment variables (already set by `render.yaml`)
+
+| Variable | Value | Why |
+|---|---|---|
+| `NODE_ENV` | `production` | Secure cookies, required secret, cache headers |
+| `SESSION_SECRET` | auto-generated by Render | Signs login sessions |
+| `SESSION_DAYS` | `7` | How long a login lasts |
+| `DATABASE_FILE` | `/var/data/volunteen.db` | SQLite file on the persistent disk |
+| `UPLOAD_DIR` | `/var/data/uploads` | Uploaded images on the persistent disk |
+| `APP_TIMEZONE` | `America/Panama` | Timezone for Quest dates and times |
+| `TRUST_PROXY` | `1` | Render terminates HTTPS in front of the app |
+| `NODE_VERSION` | `22` | Matches the app's requirement (Node 20+) |
+
+You can change any of these later in **Dashboard → your service → Environment**.
+Changing them triggers a redeploy.
+
+If you ever deploy **manually** instead of using the Blueprint (*New → Web
+Service*), use these settings:
+
+- Runtime: **Node**, Build command: `npm ci`, Start command: `npm start`
+- Health check path: `/`
+- Add a disk: name `volunteen-data`, mount path `/var/data`, size 1 GB
+- Add the environment variables in the table above (let Render generate
+  `SESSION_SECRET`)
+
+---
+
+## Backups
+
+Render automatically snapshots the disk **once every 24 hours** and keeps the last
+**7 days** (Dashboard → your service → **Disk** → snapshots). That is your
+safety net for the whole disk, database and images included.
+
+For an extra copy you control, run this in the **Shell** tab to make a clean
+database backup:
+
+```bash
+node -e "const D=require('better-sqlite3');new D('/var/data/volunteen.db',{readonly:true}).backup('/var/data/backup-'+new Date().toISOString().slice(0,10)+'.db').then(()=>console.log('backup written'))"
+```
+
+Then send it to your computer (`wormhole` is preinstalled on Render's native
+runtimes):
+
+```bash
+wormhole send /var/data/backup-2026-12-08.db
+```
+
+It prints a code; on your machine install `wormhole` (or use the web receiver)
+and enter that code. Copy the uploaded images the same way if you want them:
+`wormhole send --archive /var/data/uploads`.
+
+Restoring a whole disk snapshot from the Dashboard rewinds everything to that
+moment, so use it only for real data loss, and avoid restoring while members are
+actively registering.
+
+---
+
+## Things to know about this setup
+
+- **A few seconds of downtime on each deploy.** Render must stop the old instance
+  before starting the new one when a disk is attached. That is normal and short.
+- **One instance only.** A disk can be attached to a single instance, so you cannot
+  scale this service horizontally. For a youth volunteering platform the traffic
+  is tiny; `0.5c-512mb` is plenty.
+- **Data lives only under `/var/data`.** If you ever change `DATABASE_FILE` or
+  `UPLOAD_DIR` to a path outside the disk, that data disappears on the next deploy.
+- **Custom domain:** Dashboard → your service → **Settings → Custom Domains** → add
+  e.g. `volunteen.org`, then point the DNS records Render shows you at your domain
+  registrar. HTTPS is provisioned automatically. Keep `TRUST_PROXY=1`.
+- **The disk grows, never shrinks.** 1 GB holds roughly tens of thousands of
+  uploads (each image is capped at 3 MB by the app); increase it later in one click.
+- **Legal pages:** `/terms`, `/privacy` and `/safeguarding` are placeholders written
+  for the demo. Have them reviewed by someone qualified for your jurisdiction
+  before you invite real members.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Build fails at `better-sqlite3` | Check the Logs tab; confirm `NODE_VERSION=22`. Redeploy (**Manual Deploy → Clear build cache & deploy**). |
+| App crashes with `SESSION_SECRET must be set (32+ chars)` | The `SESSION_SECRET` env var is missing — re-add it (Blueprint sets it automatically). |
+| Site loads but data vanishes after a deploy | `DATABASE_FILE` / `UPLOAD_DIR` are not pointing inside `/var/data`, or no disk is attached. |
+| "No disk" option when creating the service | You are on a free instance type; switch to `0.5c-512mb`. |
+| Cannot log in after creating an admin | Use the email exactly as typed; the password needs 10+ characters with a letter and a number. Re-run `create-admin` with the same email plus `ADMIN_PASSWORD` to reset it. |
+| Uploads fail with 413 or similar | Images must be JPG/PNG/WEBP/GIF under 3 MB — that limit is in the app. |

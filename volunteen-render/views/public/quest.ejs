@@ -1,0 +1,79 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<% const c = q.category_color || '#12C9AE'; const fmtLabel = { in_person: 'In person', virtual: 'Virtual', hybrid: 'Hybrid' }; const typeLabel = { field: 'Field action', event: 'Event', workshop: 'Workshop', campaign: 'Campaign', ongoing: 'Ongoing program' }; %>
+<main class="page">
+  <div class="container">
+    <a href="/quests" class="small muted">← Back to Quest Explorer</a>
+    <% if (q.status !== 'published') { %><div class="alert alert-warn" style="margin-top:14px">HQ preview — this Quest is <b><%= q.status %></b> and not visible to members.</div><% } %>
+    <div class="q-hero" style="margin-top:14px;--c:<%= c %>">
+      <div class="bg"><% if (q.cover_path) { %><img src="<%= q.cover_path %>" alt=""><% } else { %><div class="cover-fallback" style="--c:<%= c %>"><%- icon(q.category_icon || 'star', 140, c) %></div><% } %></div>
+      <div class="inner">
+        <div class="row wrap"><span class="chip cat" style="--c:<%= c %>"><%- icon(q.category_icon || 'star', 12, c) %> <%= q.category_name %></span><span class="chip"><%= typeLabel[q.activity_type] %></span><span class="chip"><%= fmtLabel[q.format] %></span><span class="chip"><span class="diff d-<%= q.difficulty %>"><i></i><i></i><i></i></span> <%= q.difficulty %></span><span class="chip">Ages <%= q.min_age %>+</span></div>
+        <h1><%= q.title %></h1>
+        <p class="muted" style="max-width:720px;margin:0"><%= q.summary %></p>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:26px">
+      <div class="stack brief">
+        <div class="card"><h3><%- icon('book', 22, '#3B82F6') %> Mission briefing</h3><div style="white-space:pre-line;color:#D8DCF5"><%= q.description %></div></div>
+        <% if (lines(q.objectives).length) { %><div class="card"><h3><%- icon('flag', 22, '#12C9AE') %> Mission objectives</h3><ul><% lines(q.objectives).forEach(l => { %><li><%= l %></li><% }) %></ul></div><% } %>
+        <% if (lines(q.tasks).length) { %><div class="card"><h3><%- icon('hands', 22, '#8B5CF6') %> What you'll do</h3><ul><% lines(q.tasks).forEach(l => { %><li><%= l %></li><% }) %></ul></div><% } %>
+        <div class="grid g-2">
+          <div class="card"><h3><%- icon('lock', 20, '#FF1F7E') %> Requirements</h3><% if (lines(q.requirements).length) { %><ul><% lines(q.requirements).forEach(l => { %><li><%= l %></li><% }) %></ul><% } else { %><p class="muted" style="margin:0">No special requirements.</p><% } %></div>
+          <div class="card"><h3><%- icon('trophy', 20, '#FFC421') %> What to bring</h3><% if (lines(q.what_to_bring).length) { %><ul><% lines(q.what_to_bring).forEach(l => { %><li><%= l %></li><% }) %></ul><% } else { %><p class="muted" style="margin:0">Just yourself and good energy.</p><% } %></div>
+        </div>
+        <div class="card safety" style="border-color:rgba(255,196,33,.35)"><h3><%- icon('cross', 22, '#22C55E') %> Safety &amp; supervision</h3>
+          <ul><% lines(q.safety_info).forEach(l => { %><li><%= l %></li><% }) %></ul>
+          <p style="margin:14px 0 0" class="small"><b>Adult supervision:</b> <span class="muted"><%= q.supervision_info %></span></p>
+          <% if (q.requires_guardian_consent) { %><p style="margin:8px 0 0" class="small"><b>Under 18?</b> <span class="muted">Your guardian's consent must be verified by HQ before you can join.</span></p><% } %>
+          <p style="margin:8px 0 0" class="small muted">Read our <a href="/safeguarding">participation &amp; safeguarding policy</a>.</p>
+        </div>
+      </div>
+
+      <aside class="sticky stack">
+        <div class="card corner">
+          <div class="kv">
+            <div><%- icon('clock', 20, '#12C9AE') %><div><div class="k">When</div><div class="v"><%= fmtDate(q.start_at) %></div><div class="small muted"><%= fmtTime(q.start_at) %> – <%= q.start_at.slice(0,10) === q.end_at.slice(0,10) ? fmtTime(q.end_at) : fmtDate(q.end_at) + ' ' + fmtTime(q.end_at) %> · ~<%= q.planned_hours %>h</div></div></div>
+            <div><%- icon('pin', 20, '#FF1F7E') %><div><div class="k">Where</div><div class="v"><%= q.location %></div></div></div>
+            <div><%- icon('hands', 20, '#8B5CF6') %><div><div class="k">Organized with</div><div class="v"><%= q.partner_name || 'VOLUNTEEN team' %></div></div></div>
+            <div><%- icon('users', 20, '#FFC421') %><div style="flex:1"><div class="k">Spots</div><div class="v"><%= q.spotsLeft %> of <%= q.capacity %> available<%= q.waitlisted ? ' · ' + q.waitlisted + ' waiting' : '' %></div><div class="xp thin gold" style="margin-top:6px"><span data-w="<%= Math.round(q.taken / q.capacity * 100) %>" style="width:0"></span></div></div></div>
+          </div>
+          <hr class="sep">
+          <% if (!user) { %>
+            <a class="btn btn-primary btn-lg" style="width:100%" href="/login">Log in to register</a>
+            <p class="small muted" style="text-align:center;margin:10px 0 0">New here? <a href="/join">Create your free account</a></p>
+          <% } else if (reg && reg.status !== 'cancelled') { %>
+            <div style="text-align:center">
+              <span class="status s-<%= reg.status %>" style="font-size:.8rem"><%= { approved: "You're in!", pending: 'Pending HQ review', waitlisted: 'On waiting list', rejected: 'Not approved', attended: 'Attended · awaiting validation', no_show: 'Marked absent', completed: 'Quest complete' }[reg.status] %></span>
+              <% if (reg.status === 'completed') { %><p class="small muted" style="margin:10px 0 0"><%= reg.verified_hours %>h verified · <a href="/quest-log">See Quest Log</a></p><% } %>
+              <% if (reg.status === 'rejected' && reg.admin_note) { %><p class="small muted" style="margin:10px 0 0">Note from HQ: <%= reg.admin_note %></p><% } %>
+            </div>
+            <% if (cancellable) { %>
+              <form method="post" action="/quests/<%= q.id %>/cancel" data-confirm="Cancel your registration for this Quest?" style="margin-top:14px">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-danger" style="width:100%" type="submit">Cancel registration</button>
+              </form>
+              <% if (reg.status === 'approved') { %><p class="small dim" style="margin:8px 0 0;text-align:center">You can cancel until <%= fmtShortDate(deadline) %>, <%= fmtTime(deadline) %>.</p><% } %>
+            <% } else if (['approved'].includes(reg.status)) { %>
+              <p class="small dim" style="margin:12px 0 0;text-align:center">The cancellation window has closed. If something came up, contact HQ.</p>
+            <% } %>
+          <% } else if (blocker) { %>
+            <div class="alert alert-warn"><%= blocker %></div>
+            <% if (user.guardian_consent === 'pending' && blocker.includes('guardian')) { %><p class="small muted" style="margin:10px 0 0">HQ will contact <%= user.guardian_name || 'your guardian' %> to verify consent.</p><% } %>
+          <% } else { %>
+            <form method="post" action="/quests/<%= q.id %>/register" class="form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <% if (q.requires_approval) { %><div class="field"><label for="motivation">Why do you want to join? <span class="dim">(optional)</span></label><textarea id="motivation" name="motivation" rows="3" maxlength="500"></textarea></div><% } %>
+              <label class="check"><input type="checkbox" required> I read the briefing and safety information.</label>
+              <button class="btn btn-primary btn-lg" type="submit" style="width:100%"><%= q.isFull ? 'Join waiting list' : (q.requires_approval ? 'Apply for this Quest' : 'Accept Quest') %></button>
+              <p class="small dim" style="margin:0;text-align:center"><%= q.requires_approval ? 'HQ reviews applications for this Quest.' : 'Confirmed instantly while spots last.' %> Cancel up to <%= q.cancel_deadline_hours %>h before.</p>
+            </form>
+          <% } %>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

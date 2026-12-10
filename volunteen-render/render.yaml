@@ -1,0 +1,48 @@
+# Render Blueprint for VOLUNTEEN
+#
+# Deploy: Render Dashboard → New → Blueprint → choose this repository → Apply.
+# Render reads this file and creates the web service, the persistent disk
+# and all environment variables for you.
+#
+# Why a paid plan? Render's free instances have an ephemeral filesystem and
+# cannot attach a disk, so the SQLite database and uploaded images would be
+# wiped on every deploy/restart.
+
+services:
+  - type: web
+    name: volunteen
+    runtime: node
+    region: oregon # frankfurt, ohio, virginia or singapore also work — pick one near your users
+    plan: 0.5c-512mb # cheapest plan that supports a persistent disk (~$7/month in the US)
+    branch: main
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: commit
+
+    # Everything the app must not lose lives here: the SQLite file + uploaded images.
+    disk:
+      name: volunteen-data
+      mountPath: /var/data
+      sizeGB: 1 # you can grow this later, but not shrink it
+
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render generates a strong random value; never put the real secret in this file.
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SESSION_DAYS
+        value: "7"
+      # Absolute paths inside the mounted disk (config.js resolves these against the app root).
+      - key: DATABASE_FILE
+        value: /var/data/volunteen.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: APP_TIMEZONE
+        value: America/Panama
+      # Render terminates HTTPS in front of the app, so Express must trust that proxy.
+      - key: TRUST_PROXY
+        value: "1"

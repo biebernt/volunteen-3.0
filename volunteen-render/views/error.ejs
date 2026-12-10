@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<body>
+<%- include('partials/nav') %>
+<main class="container error-page">
+  <div class="code grad-text"><%= code %></div>
+  <h1 style="margin-top:20px"><%= title %></h1>
+  <p class="muted"><%= message %></p>
+  <div class="btn-row" style="justify-content:center;margin-top:24px">
+    <a class="btn btn-primary" href="<%= user ? '/dashboard' : '/' %>">Back to base</a>
+    <a class="btn" href="/quests">Explore Quests</a>
+  </div>
+</main>
+<%- include('partials/footer') %>

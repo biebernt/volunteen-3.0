@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="page">
+  <div class="container">
+    <div class="page-head">
+      <div><span class="eyebrow">// Quest Explorer</span><h1>Find your next side quest</h1><p>Real missions with partner organizations, supervised by our team.</p></div>
+      <% if (!user) { %><a class="btn btn-primary" href="/join">Join to register</a><% } %>
+    </div>
+
+    <div class="cat-pills" role="navigation" aria-label="Categories">
+      <a class="cat-pill <%= !f.category ? 'active' : '' %>" href="/quests">All causes</a>
+      <% categories.forEach(c => { const qs = new URLSearchParams({ ...f, category: c.slug }); [...qs.keys()].forEach(k => { if (!qs.get(k)) qs.delete(k) }) %>
+        <a class="cat-pill <%= f.category === c.slug ? 'active' : '' %>" style="--c:<%= c.color %>" href="/quests?<%= qs.toString() %>"><%- icon(c.icon, 16, c.color) %> <%= c.name %></a>
+      <% }) %>
+    </div>
+
+    <form class="card tight" method="get" action="/quests" data-autosubmit style="margin-bottom:26px">
+      <input type="hidden" name="category" value="<%= f.category %>">
+      <div class="filters">
+        <div class="field"><label for="q">Search</label><input id="q" type="search" name="q" value="<%= f.q %>" placeholder="Beach, tutoring, shelter…"></div>
+        <div class="field"><label for="location">Location</label><input id="location" type="text" name="location" value="<%= f.location %>" placeholder="City or area"></div>
+        <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"><option value="">Any</option><% ['easy','medium','hard'].forEach(d => { %><option value="<%= d %>" <%= f.difficulty === d ? 'selected' : '' %>><%= d[0].toUpperCase() + d.slice(1) %></option><% }) %></select></div>
+        <div class="field"><label for="type">Activity type</label><select id="type" name="type"><option value="">Any</option><% [['field','Field action'],['event','Event'],['workshop','Workshop'],['campaign','Campaign'],['ongoing','Ongoing program']].forEach(t => { %><option value="<%= t[0] %>" <%= f.type === t[0] ? 'selected' : '' %>><%= t[1] %></option><% }) %></select></div>
+        <div class="field"><label for="availability">Availability</label><select id="availability" name="availability"><option value="">Any</option><option value="open" <%= f.availability === 'open' ? 'selected' : '' %>>Spots available</option><option value="waitlist" <%= f.availability === 'waitlist' ? 'selected' : '' %>>Full (waitlist)</option></select></div>
+        <button class="btn btn-teal" type="submit" data-no-loading="1">Filter</button>
+      </div>
+      <div class="filters-more">
+        <div class="field"><label for="from">From date</label><input id="from" type="date" name="from" value="<%= f.from %>"></div>
+        <div class="field"><label for="to">To date</label><input id="to" type="date" name="to" value="<%= f.to %>"></div>
+        <div class="field"><label for="format">Format</label><select id="format" name="format"><option value="">Any</option><option value="in_person" <%= f.format === 'in_person' ? 'selected' : '' %>>In person</option><option value="virtual" <%= f.format === 'virtual' ? 'selected' : '' %>>Virtual</option><option value="hybrid" <%= f.format === 'hybrid' ? 'selected' : '' %>>Hybrid</option></select></div>
+        <div class="field" style="align-self:end"><a class="btn btn-ghost" href="/quests">Reset filters</a></div>
+      </div>
+    </form>
+
+    <p class="muted small" style="margin-bottom:14px"><span class="pixel" style="color:var(--teal)"><%= quests.length %></span> Quest<%= quests.length === 1 ? '' : 's' %> found</p>
+    <% if (quests.length) { %>
+      <div class="grid g-auto"><% quests.forEach(q => { %><%- include('../partials/quest-card', { q }) %><% }) %></div>
+    <% } else { %>
+      <%- include('../partials/empty', { ico: 'compass', heading: 'No Quests match these filters', text: 'Try another cause or date range — new missions are published regularly.', cta: 'Clear filters', ctaHref: '/quests' }) %>
+    <% } %>
+  </div>
+</main>
+<%- include('../partials/footer') %>

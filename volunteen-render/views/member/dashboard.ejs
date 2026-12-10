@@ -1,0 +1,115 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<% const NI = { welcome: ['sprout','#22C55E'], registration: ['flag','#12C9AE'], badge: ['trophy','#FFC421'], level: ['crown','#FF1F7E'], quest: ['compass','#3B82F6'], consent: ['shield','#FFC421'] };
+   const lvlColor = ['#9AA3C9','#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E'][level]; %>
+<main class="page">
+  <div class="container stack">
+
+    <section class="welcome">
+      <%- include('../partials/avatar', { size: 'lg' }) %>
+      <div>
+        <span class="eyebrow">▶ Player 1 · @<%= user.username %></span>
+        <h1>Welcome back, <span class="grad-text"><%= user.first_name %></span></h1>
+        <div class="row wrap" style="margin-top:12px">
+          <span class="level-badge"><%- icon(LEVELS[level].icon, 18, lvlColor) %> LV<%= level %> · <%= LEVELS[level].name %></span>
+          <% if (stats.completed === 0) { %><span class="muted small">Your first Quest unlocks Rookie.</span><% } %>
+        </div>
+      </div>
+      <div class="xpbox">
+        <div class="row between small"><span class="muted">Next: <b style="color:var(--text)"><%= progress.next ? progress.next.name : 'Max level' %></b></span><span class="pixel" style="color:var(--teal);font-size:.7rem"><%= progress.pct %>%</span></div>
+        <div class="xp" style="margin:8px 0 6px"><span data-w="<%= progress.pct %>" style="width:0"></span></div>
+        <div class="small dim"><%= progress.label %></div>
+      </div>
+    </section>
+
+    <% if (user.guardian_consent === 'pending') { %>
+      <div class="alert alert-warn"><%- icon('shield', 18, '#FFC421') %><span>Guardian consent is <b>pending</b>. HQ will contact <%= user.guardian_name || 'your guardian' %> to verify it. Until then you can browse Quests, but can't join ones that need consent.</span></div>
+    <% } else if (user.guardian_consent === 'rejected') { %>
+      <div class="alert alert-error"><span>Guardian consent could not be verified. Please contact VOLUNTEEN HQ so we can sort it out together.</span></div>
+    <% } %>
+
+    <div class="grid g-4">
+      <div class="card stat"><div class="label"><%- icon('flag', 16, '#12C9AE') %> Quests completed</div><div class="value"><%= stats.completed %></div><div class="sub">Validated by HQ</div></div>
+      <div class="card stat"><div class="label"><%- icon('clock', 16, '#FF1F7E') %> Verified hours</div><div class="value"><%= stats.hours %></div><div class="sub">Confirmed impact</div></div>
+      <div class="card stat"><div class="label"><%- icon('trophy', 16, '#FFC421') %> Achievements</div><div class="value"><%= badgeCount %></div><div class="sub"><a href="/achievements">Open gallery →</a></div></div>
+      <div class="card stat"><div class="label"><%- icon('prism', 16, '#8B5CF6') %> Causes explored</div><div class="value"><%= stats.categories %><span class="dim" style="font-size:1.3rem"> / <%= categories.length %></span></div><div class="sub">Different categories</div></div>
+    </div>
+
+    <div class="split">
+      <div class="stack">
+        <div class="card">
+          <div class="card-head"><h3><%- icon('clock', 20, '#12C9AE') %> Upcoming Quests</h3><a class="small" href="/quest-log">Quest Log →</a></div>
+          <% const nextUp = log.progress.concat(log.upcoming); %>
+          <% if (nextUp.length) { %>
+            <div class="timeline">
+              <% nextUp.slice(0, 4).forEach(r => { %>
+                <a class="mini-quest" href="/quests/<%= r.quest_id %>">
+                  <div class="date-block"><span class="m"><%= fmtShortDate(r.start_at).split(' ')[0].toUpperCase() %></span><span class="d"><%= Number(r.start_at.slice(8,10)) %></span></div>
+                  <div class="grow"><h4><%= r.title %></h4><div class="small muted"><%= fmtTime(r.start_at) %> · <%= r.location %></div></div>
+                  <span class="status s-<%= r.status %>"><%= r.status === 'approved' ? "you're in" : r.status %></span>
+                </a>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <%- include('../partials/empty', { ico: 'compass', heading: 'No Quests lined up', text: 'Pick a mission from the Explorer — your next side quest is waiting.', cta: 'Explore Quests', ctaHref: '/quests' }) %>
+          <% } %>
+        </div>
+
+        <div>
+          <div class="page-head" style="margin-bottom:16px"><div><span class="eyebrow">// Recommended for you</span><h3 style="margin:0">Quests that match your vibe</h3></div><a class="btn btn-sm" href="/profile">Tune interests</a></div>
+          <% if (recommended.length) { %>
+            <div class="grid g-3"><% recommended.forEach(q => { %><%- include('../partials/quest-card', { q }) %><% }) %></div>
+          <% } else { %>
+            <%- include('../partials/empty', { ico: 'sprout', heading: 'Nothing new right now', text: 'You are signed up for everything open, or new Quests are on the way. Check back soon.' }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <aside class="stack">
+        <div class="card corner">
+          <h4><%- icon(progress.next ? progress.next.icon : 'crown', 18, '#FFC421') %> Path to <%= progress.next ? progress.next.name : 'legend' %></h4>
+          <div class="levels" style="margin-top:12px">
+            <% LEVELS.slice(1).forEach(l => { %>
+              <div class="level-row <%= l.n < level ? 'done' : (l.n === level ? 'current' : '') %>" style="padding:10px 12px">
+                <span class="lv">LV<%= l.n %></span><%- icon(l.icon, 22, l.n <= level ? ['#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E'][l.n-1] : '#3A4170') %>
+                <div><h4 style="font-size:1rem"><%= l.name %></h4><p style="font-size:.78rem"><%= l.rule %></p></div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h4 style="margin:0"><%- icon('bolt', 18, '#FF1F7E') %> Recent activity</h4><a class="small" href="/notifications">All</a></div>
+          <% if (recent.length) { %>
+            <div class="timeline">
+              <% recent.forEach(n => { const ni = NI[n.kind] || ['star','#9AA3C9']; %>
+                <div class="tl-item <%= n.read_at ? '' : 'unread' %>"><span class="ico"><%- icon(ni[0], 18, ni[1]) %></span><div><b><%= n.title %></b><small><%= timeAgo(n.created_at) %></small></div></div>
+              <% }) %>
+            </div>
+          <% } else { %><p class="muted small" style="margin:0">Your activity will show up here.</p><% } %>
+        </div>
+
+        <div class="card tight" style="background:var(--bg-2)">
+          <p class="small muted" style="margin:0"><%- icon('heart', 14, '#FF1F7E') %> You can hold up to <%= maxActive %> upcoming Quests at once. Rest is part of the game — progress here rewards teamwork and responsibility, not marathon hours.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<% if (celebrate) { %>
+<div class="celebrate" id="celebrate" data-id="<%= celebrate.id %>" hidden role="dialog" aria-modal="true" aria-labelledby="cel-title">
+  <div class="box">
+    <%- icon(celebrate.kind === 'level' ? 'crown' : 'trophy', 72, '#FFC421') %>
+    <span class="eyebrow" style="margin-top:16px;display:block"><%= celebrate.kind === 'level' ? '★ Level up ★' : '★ Achievement unlocked ★' %></span>
+    <h2 id="cel-title"><%= celebrate.title.replace(/^Achievement unlocked: |^Level up! /, '') %></h2>
+    <p class="muted"><%= celebrate.body %></p>
+    <div class="btn-row" style="justify-content:center;margin-top:18px">
+      <a class="btn btn-primary" href="/achievements">See my achievements</a>
+      <button class="btn btn-ghost" type="button" data-close-celebrate>Close</button>
+    </div>
+  </div>
+</div>
+<% } %>
+<%- include('../partials/footer') %>

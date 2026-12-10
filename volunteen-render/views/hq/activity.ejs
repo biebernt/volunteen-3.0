@@ -1,0 +1,4 @@
+<%- include('_top', { crumb: 'Activity log' }) %>
+<div class="page-head"><div><span class="eyebrow">// Audit trail</span><h1>Activity log</h1><p>The latest 200 actions across the platform, including sign-ins and data exports.</p></div></div>
+<div class="card"><%- include('_activity', { items }) %></div>
+<%- include('_bottom') %>

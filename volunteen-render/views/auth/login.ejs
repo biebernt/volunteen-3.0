@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="auth-wrap">
+  <div class="auth-side">
+    <span class="eyebrow">// Player login</span>
+    <h1>Welcome back.<br><span class="grad-text">Your next quest awaits.</span></h1>
+    <p class="muted" style="max-width:420px">Track your Quest Log, check your achievements and see what's coming up.</p>
+    <img src="/static/img/logo.png" alt="" style="width:180px;margin-top:30px;opacity:.9">
+  </div>
+  <div class="auth-main">
+    <div class="auth-card card corner">
+      <h2>Log in</h2>
+      <% if (errors._) { %><div class="alert alert-error" role="alert" style="margin-bottom:16px"><%= errors._ %></div><% } %>
+      <form method="post" action="/login" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, attrs: 'autocomplete="email" required autofocus' }) %>
+        <%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', value: '', attrs: 'autocomplete="current-password" required' }) %>
+        <button class="btn btn-primary btn-lg" type="submit">Log in</button>
+      </form>
+      <p class="small muted" style="margin:18px 0 0;text-align:center">No account yet? <a href="/join">Join the community</a><br>Forgot your password? Ask VOLUNTEEN HQ to help you reset it.</p>
+    </div>
+  </div>
+</main>
+<script src="/static/js/app.js"></script></body></html>

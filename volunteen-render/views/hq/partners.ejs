@@ -1,0 +1,23 @@
+<%- include('_top', { crumb: 'Partners' }) %>
+<div class="page-head">
+  <div><span class="eyebrow">// Partner organizations</span><h1>Partners</h1><p>Organizations that co-run Quests with VOLUNTEEN.</p></div>
+  <% if (isAdmin) { %><a class="btn btn-primary" href="/hq/partners/new"><%- icon('plus', 14, '#fff') %> New partner</a><% } %>
+</div>
+<% if (partners.length) { %>
+<div class="grid g-auto">
+  <% partners.forEach(p => { %>
+    <a class="card" href="/hq/partners/<%= p.id %>" style="color:var(--text);display:flex;flex-direction:column;gap:12px">
+      <div class="row">
+        <% if (p.logo_path) { %><img src="<%= p.logo_path %>" alt="" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff"><% } else { %><span class="avatar" style="width:52px;height:52px;border-radius:12px"><%= p.name.charAt(0) %></span><% } %>
+        <div style="min-width:0;flex:1"><h4 style="margin:0"><%= p.name %></h4><span class="small muted"><%= p.location || 'No location set' %></span></div>
+        <span class="status s-<%= p.status %>"><%= p.status %></span>
+      </div>
+      <p class="small muted" style="margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"><%= p.description || 'No description yet.' %></p>
+      <div class="row small" style="margin-top:auto;border-top:1px dashed var(--line);padding-top:10px"><span><b><%= p.quests %></b> <span class="muted">Quests</span></span><span><b><%= p.live %></b> <span class="muted">upcoming</span></span><% if (p.is_demo) { %><span class="chip" style="margin-left:auto;font-size:.65rem">sample</span><% } %></div>
+    </a>
+  <% }) %>
+</div>
+<% } else { %>
+  <%- include('../partials/empty', { ico: 'hands', heading: 'No partners yet', text: 'Add the organizations you collaborate with, then link them to Quests.', cta: isAdmin ? 'Add a partner' : null, ctaHref: '/hq/partners/new' }) %>
+<% } %>
+<%- include('_bottom') %>

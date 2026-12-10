@@ -1,0 +1,56 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<main class="auth-wrap">
+  <div class="auth-side">
+    <span class="eyebrow">// New player</span>
+    <h1>Create your <span class="grad-text">player profile.</span></h1>
+    <ul class="muted" style="padding-left:1.1em;display:grid;gap:10px;max-width:420px">
+      <li>Discover Quests by cause, date and difficulty.</li>
+      <li>Earn badges for teamwork and impact.</li>
+      <li>Your profile stays private — no public contact info, no direct messages.</li>
+    </ul>
+    <div class="row" style="gap:16px;margin-top:30px"><%- icon('leaf', 36, '#22C55E') %><%- icon('paw', 36, '#F59E0B') %><%- icon('people', 36, '#12C9AE') %><%- icon('mask', 36, '#A855F7') %><%- icon('book', 36, '#3B82F6') %><%- icon('heart', 36, '#FF1F7E') %></div>
+  </div>
+  <div class="auth-main">
+    <div class="auth-card card corner" style="max-width:560px">
+      <h2>Join the Community</h2>
+      <% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert" style="margin-bottom:16px">Please fix the highlighted fields.</div><% } %>
+      <form method="post" action="/join" class="form" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid g-2" style="gap:14px">
+          <%- include('../partials/field', { name: 'first_name', label: 'First name', value: values.first_name, attrs: 'autocomplete="given-name" required maxlength="50"' }) %>
+          <%- include('../partials/field', { name: 'last_name', label: 'Last name', value: values.last_name, attrs: 'autocomplete="family-name" required maxlength="50"' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'username', label: 'Username', value: values.username, hint: 'Shown in your profile. 3–20 characters: letters, numbers, _ or .', attrs: 'required maxlength="20" autocomplete="username"' }) %>
+        <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', value: values.email, attrs: 'required autocomplete="email"' }) %>
+        <div class="grid g-2" style="gap:14px">
+          <%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', value: '', hint: '10+ characters with a letter and a number.', attrs: 'required autocomplete="new-password" minlength="10"' }) %>
+          <%- include('../partials/field', { name: 'password_confirm', label: 'Confirm password', type: 'password', value: '', attrs: 'required autocomplete="new-password"' }) %>
+        </div>
+        <div class="grid g-2" style="gap:14px">
+          <div class="field<%= errors.birthdate ? ' has-error' : '' %>"><label for="birthdate">Date of birth</label><input id="birthdate" type="date" name="birthdate" value="<%= values.birthdate || '' %>" required><span class="hint">Private. Used for age checks only.</span><% if (errors.birthdate) { %><span class="error"><%= errors.birthdate %></span><% } %></div>
+          <%- include('../partials/field', { name: 'location_general', label: 'City / area (optional)', value: values.location_general, hint: 'General area only — never your address.', attrs: 'maxlength="80"' }) %>
+        </div>
+        <fieldset id="guardian-box" class="card tight" style="background:var(--bg-2)" <%= (values.guardian_name || errors.guardian_name || errors.guardian_email) ? '' : 'hidden' %>>
+          <h4><%- icon('shield', 18, '#FFC421') %> Parent or guardian</h4>
+          <p class="small muted">Because you're under 18, we need a parent or guardian's contact. HQ will contact them to verify consent before you join supervised Quests.</p>
+          <div class="form" style="gap:12px">
+            <%- include('../partials/field', { name: 'guardian_name', label: 'Guardian full name', value: values.guardian_name, attrs: 'maxlength="100"' }) %>
+            <div class="grid g-2" style="gap:12px">
+              <%- include('../partials/field', { name: 'guardian_email', label: 'Guardian email', type: 'email', value: values.guardian_email, attrs: 'maxlength="160"' }) %>
+              <%- include('../partials/field', { name: 'guardian_phone', label: 'Guardian phone (optional)', type: 'tel', value: values.guardian_phone, attrs: 'maxlength="30"' }) %>
+            </div>
+          </div>
+        </fieldset>
+        <div class="field<%= errors.accept_terms ? ' has-error' : '' %>">
+          <label class="check"><input type="checkbox" name="accept_terms" <%= values.accept_terms ? 'checked' : '' %> required> <span>I accept the <a href="/terms" target="_blank">Terms</a>, <a href="/privacy" target="_blank">Privacy Policy</a> and <a href="/safeguarding" target="_blank">Safeguarding Policy</a>.</span></label>
+          <% if (errors.accept_terms) { %><span class="error"><%= errors.accept_terms %></span><% } %>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Create my account</button>
+      </form>
+      <p class="small muted" style="margin:18px 0 0;text-align:center">Already a member? <a href="/login">Log in</a></p>
+    </div>
+  </div>
+</main>
+<script src="/static/js/app.js"></script></body></html>

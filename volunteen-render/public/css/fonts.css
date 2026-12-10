@@ -1,0 +1,9 @@
+/* Self-hosted fonts (SIL Open Font License) — no third-party requests, so member IPs are never sent to a font CDN. */
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:700;font-display:swap;src:url(/static/fonts/big-shoulders-display-latin-700-normal.woff2) format('woff2');}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(/static/fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:900;font-display:swap;src:url(/static/fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2');}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(/static/fonts/space-grotesk-latin-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(/static/fonts/space-grotesk-latin-500-normal.woff2) format('woff2');}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(/static/fonts/space-grotesk-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(/static/fonts/space-grotesk-latin-700-normal.woff2) format('woff2');}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url(/static/fonts/silkscreen-latin-400-normal.woff2) format('woff2');}

@@ -1,0 +1,34 @@
+<%- include('_top', { crumb: 'Applications' }) %>
+<% const CONSENT = { not_required: '18+', pending: 'Consent pending', verified: 'Consent verified', rejected: 'Consent rejected' }; const csrf = `<input type="hidden" name="_csrf" value="${csrfToken}">`; %>
+<div class="page-head">
+  <div><span class="eyebrow">// Applications</span><h1>Review queue</h1><p>Pending applications and waiting lists for upcoming Quests, soonest first.</p></div>
+</div>
+<% if (rows.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Volunteer</th><th>Quest</th><th>Spots</th><th>Age · consent</th><th>Status</th><th class="num">Actions</th></tr></thead>
+    <tbody>
+    <% rows.forEach(r => { const age = ageFrom(r.birthdate); const minor = age !== null && age < 18; const full = r.taken >= r.capacity; %>
+      <tr>
+        <td><a class="person" href="/hq/members/<%= r.user_id %>" style="color:var(--text)"><%- include('../partials/avatar', { who: r, size: 'sm' }) %><span><b><%= r.first_name %> <%= r.last_name %></b><small>@<%= r.username %> · applied <%= timeAgo(r.created_at) %></small></span></a>
+          <% if (r.motivation) { %><div class="small muted" style="margin-top:6px;max-width:300px">“<%= r.motivation %>”</div><% } %></td>
+        <td><a href="/hq/quests/<%= r.quest_id %>/registrations"><%= r.title %></a><br><small class="dim"><%= fmtDate(r.start_at) %> · <%= fmtTime(r.start_at) %></small></td>
+        <td class="small"><b><%= r.taken %></b>/<%= r.capacity %><%= full ? ' · full' : '' %></td>
+        <td class="small"><%= age ?? '—' %><% if (minor) { %><br><span class="status s-<%= r.guardian_consent %>"><%= CONSENT[r.guardian_consent] %></span><% } %></td>
+        <td><span class="status s-<%= r.status %>"><%= r.status %></span></td>
+        <td><div class="action-cell">
+          <form method="post" action="/hq/registrations/<%= r.id %>/approve" class="inline"><%- csrf %><button class="btn btn-sm btn-teal" type="submit" <%= full ? 'disabled title="Quest is full"' : '' %>>Approve</button></form>
+          <% if (r.status === 'pending') { %><form method="post" action="/hq/registrations/<%= r.id %>/waitlist" class="inline"><%- csrf %><button class="btn btn-sm" type="submit">Waitlist</button></form><% } %>
+          <details class="inline-panel"><summary class="btn btn-sm btn-ghost">Reject…</summary>
+            <form method="post" action="/hq/registrations/<%= r.id %>/reject" style="margin-top:6px"><%- csrf %><input name="note" maxlength="300" placeholder="Kind note (optional)" style="padding:6px 8px;font-size:.82rem"><button class="btn btn-sm btn-danger" type="submit">Reject</button></form>
+          </details>
+        </div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+  <%- include('../partials/empty', { ico: 'list', heading: 'Inbox zero', text: 'No pending applications or waiting lists for upcoming Quests.' }) %>
+<% } %>
+<%- include('_bottom') %>

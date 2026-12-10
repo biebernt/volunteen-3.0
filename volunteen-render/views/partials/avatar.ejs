@@ -1,0 +1,2 @@
+<% const _u = locals.who || user; const _cls = locals.size ? 'avatar ' + size : 'avatar'; %>
+<% if (_u && _u.avatar_path) { %><img class="<%= _cls %>" src="<%= _u.avatar_path %>" alt=""><% } else { %><span class="<%= _cls %>" aria-hidden="true"><%= (_u ? _u.first_name : '?').charAt(0).toUpperCase() %></span><% } %>

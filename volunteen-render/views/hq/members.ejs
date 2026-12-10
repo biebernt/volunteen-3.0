@@ -1,0 +1,42 @@
+<%- include('_top', { crumb: 'Members' }) %>
+<% const CONSENT = { not_required: '18+', pending: 'Pending', verified: 'Verified', rejected: 'Rejected' }; %>
+<div class="page-head">
+  <div><span class="eyebrow">// Members</span><h1>Community roster</h1><p><%= members.length %> account<%= members.length === 1 ? '' : 's' %> match<%= members.length === 1 ? 'es' : '' %>. Contact details are visible to HQ staff only.</p></div>
+</div>
+
+<form class="card tight" method="get" action="/hq/members" data-autosubmit style="margin-bottom:20px">
+  <div class="filters" style="grid-template-columns:2fr repeat(4,1fr) auto">
+    <div class="field"><label for="m-q">Search</label><input id="m-q" type="search" name="q" value="<%= f.q %>" placeholder="Name, username or email"></div>
+    <div class="field"><label for="m-role">Role</label><select id="m-role" name="role"><option value="">Any</option><% ['member','supervisor','admin'].forEach(r => { %><option value="<%= r %>" <%= f.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select></div>
+    <div class="field"><label for="m-status">Status</label><select id="m-status" name="status"><option value="">Any</option><% ['active','suspended'].forEach(r => { %><option value="<%= r %>" <%= f.status === r ? 'selected' : '' %>><%= r %></option><% }) %></select></div>
+    <div class="field"><label for="m-consent">Guardian consent</label><select id="m-consent" name="consent"><option value="">Any</option><% Object.entries(CONSENT).forEach(([k, v]) => { %><option value="<%= k %>" <%= f.consent === k ? 'selected' : '' %>><%= k === 'not_required' ? 'Not required' : v %></option><% }) %></select></div>
+    <div class="field"><label for="m-level">Level</label><select id="m-level" name="level"><option value="">Any</option><% LEVELS.forEach(l => { %><option value="<%= l.n %>" <%= f.level === String(l.n) ? 'selected' : '' %>>LV<%= l.n %> <%= l.name %></option><% }) %></select></div>
+    <button class="btn btn-teal" type="submit" data-no-loading="1">Search</button>
+  </div>
+</form>
+
+<% if (members.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Member</th><th>Level</th><th class="num">Quests</th><th class="num">Hours</th><th>Age group</th><th>Consent</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+    <tbody>
+    <% members.forEach(m => { const age = ageFrom(m.birthdate); %>
+      <tr>
+        <td><a class="person" href="/hq/members/<%= m.id %>" style="color:var(--text)"><%- include('../partials/avatar', { who: m, size: 'sm' }) %><span><b><%= m.first_name %> <%= m.last_name %></b><small>@<%= m.username %> · <%= m.email %></small></span></a></td>
+        <td><span class="small">LV<%= m.level %> <%= LEVELS[m.level].name %></span></td>
+        <td class="num"><%= m.completed %></td>
+        <td class="num"><%= Math.round(m.hours * 10) / 10 %></td>
+        <td><% if (age !== null && age < 18) { %><span class="chip" style="color:var(--gold)">Minor · <%= age %></span><% } else { %><span class="small muted">Adult</span><% } %></td>
+        <td><span class="status s-<%= m.guardian_consent %>"><%= CONSENT[m.guardian_consent] %></span></td>
+        <td><span class="small"><%= m.role %></span><%= m.is_demo ? ' ' : '' %><% if (m.is_demo) { %><span class="chip" style="font-size:.65rem">sample</span><% } %></td>
+        <td><span class="status s-<%= m.status %>"><%= m.status %></span></td>
+        <td class="small muted"><%= fmtStamp(m.created_at) %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+  <%- include('../partials/empty', { ico: 'users', heading: 'No members found', text: 'Try a different search or clear the filters.', cta: 'Clear filters', ctaHref: '/hq/members' }) %>
+<% } %>
+<%- include('_bottom') %>

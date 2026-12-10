@@ -1,0 +1,117 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<% const lvlColors = ['#9AA3C9','#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E']; const CONSENT = { not_required: 'Not required (18+)', pending: 'Pending verification', verified: 'Verified', rejected: 'Not verified' }; %>
+<main class="page">
+  <div class="container">
+    <div class="page-head"><div><span class="eyebrow">// Player profile</span><h1>My profile</h1><p>Your profile is private: other members never see your email, birth date, guardian details or contact info.</p></div></div>
+
+    <div class="split">
+      <div class="stack">
+        <div class="card">
+          <div class="row wrap" style="gap:20px">
+            <%- include('../partials/avatar', { size: 'lg' }) %>
+            <div style="flex:1;min-width:220px">
+              <h3 style="margin:0"><%= user.first_name %> <%= user.last_name %></h3>
+              <p class="muted small" style="margin:2px 0 10px">@<%= user.username %><%= user.location_general ? ' · ' + user.location_general : '' %></p>
+              <form method="post" action="/profile/avatar?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="row wrap" style="gap:8px">
+                <input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" required aria-label="Profile picture">
+                <button class="btn btn-sm btn-teal" type="submit">Upload</button>
+              </form>
+              <div class="row" style="gap:10px;margin-top:6px"><span class="small dim">JPG, PNG, WEBP or GIF, max 3 MB.</span>
+              <% if (user.avatar_path) { %><form method="post" action="/profile/avatar/remove" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkish small" type="submit">Remove picture</button></form><% } %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><%- icon('people', 20, '#12C9AE') %> Profile details</h3>
+          <form method="post" action="/profile" class="form" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="grid g-2" style="gap:14px">
+              <%- include('../partials/field', { name: 'first_name', label: 'First name', value: values.first_name, attrs: 'required maxlength="50"' }) %>
+              <%- include('../partials/field', { name: 'last_name', label: 'Last name', value: values.last_name, attrs: 'required maxlength="50"' }) %>
+            </div>
+            <div class="grid g-2" style="gap:14px">
+              <%- include('../partials/field', { name: 'username', label: 'Username', value: values.username, attrs: 'required maxlength="20"' }) %>
+              <%- include('../partials/field', { name: 'location_general', label: 'General location', value: values.location_general, hint: 'City or area only.', attrs: 'maxlength="80"' }) %>
+            </div>
+            <%- include('../partials/field', { name: 'bio', label: 'Short bio', type: 'textarea', rows: 3, value: values.bio, hint: 'Up to 280 characters. Keep personal contact details out of it.', attrs: 'maxlength="280"' }) %>
+            <%- include('../partials/field', { name: 'interests', label: 'General interests', value: values.interests, hint: 'e.g. music, photography, football, coding', attrs: 'maxlength="200"' }) %>
+            <div class="field">
+              <span class="label">Preferred volunteering categories</span>
+              <div class="checks">
+                <% categories.forEach(c => { %>
+                  <label class="toggle-chip" style="--c:<%= c.color %>"><input type="checkbox" name="preferred_categories" value="<%= c.id %>" <%= prefs.includes(c.id) ? 'checked' : '' %>><span><%- icon(c.icon, 16, c.color) %> <%= c.name %></span></label>
+                <% }) %>
+              </div>
+              <span class="hint">Used to recommend Quests on your dashboard.</span>
+              <% if (errors.preferred_categories) { %><span class="error"><%= errors.preferred_categories %></span><% } %>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Save profile</button></div>
+          </form>
+        </div>
+
+        <div class="card" id="security">
+          <h3><%- icon('lock', 20, '#FF1F7E') %> Account &amp; security</h3>
+          <div class="kv" style="margin-bottom:18px">
+            <div><%- icon('bolt', 18, '#9AA3C9') %><div><div class="k">Email (private)</div><div class="v"><%= user.email %></div></div></div>
+            <div><%- icon('shield', 18, '#9AA3C9') %><div><div class="k">Guardian consent</div><div class="v"><span class="status s-<%= user.guardian_consent %>"><%= CONSENT[user.guardian_consent] %></span></div></div></div>
+          </div>
+          <form method="post" action="/account/password" class="form" novalidate>
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <h4 style="margin:0">Change password</h4>
+            <%- include('../partials/field', { name: 'current_password', label: 'Current password', type: 'password', value: '', errors: pwErrors, attrs: 'required autocomplete="current-password"' }) %>
+            <div class="grid g-2" style="gap:14px">
+              <%- include('../partials/field', { name: 'new_password', label: 'New password', type: 'password', value: '', errors: pwErrors, hint: '10+ characters with a letter and a number.', attrs: 'required autocomplete="new-password"' }) %>
+              <%- include('../partials/field', { name: 'new_password_confirm', label: 'Confirm new password', type: 'password', value: '', errors: pwErrors, attrs: 'required autocomplete="new-password"' }) %>
+            </div>
+            <div class="form-actions"><button class="btn" type="submit">Update password</button></div>
+          </form>
+          <hr class="sep">
+          <div class="row wrap between">
+            <div><h4 style="margin:0">Log out</h4><p class="small muted" style="margin:0">End your session on this device.</p></div>
+            <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">Log out</button></form>
+          </div>
+          <% if (user.role === 'member') { %>
+            <hr class="sep">
+            <details class="inline-panel">
+              <summary class="small" style="color:#FDA4AF">Delete my account…</summary>
+              <form method="post" action="/account/delete" class="form" style="margin-top:12px" data-confirm="This permanently deletes your account and history. Continue?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <p class="small muted" style="margin:0">This permanently removes your profile, registrations and achievements. It can't be undone.</p>
+                <div class="grid g-2" style="gap:12px">
+                  <div class="field"><label for="del-confirm">Type DELETE</label><input id="del-confirm" name="confirm" autocomplete="off" required></div>
+                  <div class="field"><label for="del-pw">Your password</label><input id="del-pw" type="password" name="password" autocomplete="current-password" required></div>
+                </div>
+                <div><button class="btn btn-danger" type="submit">Delete account permanently</button></div>
+              </form>
+            </details>
+          <% } %>
+        </div>
+      </div>
+
+      <aside class="stack sticky">
+        <div class="card corner" style="text-align:center">
+          <span class="level-badge"><%- icon(LEVELS[level].icon, 18, lvlColors[level]) %> LV<%= level %> · <%= LEVELS[level].name %></span>
+          <div class="grid g-2" style="gap:10px;margin-top:16px">
+            <div><div class="big-num" style="font-size:2.4rem"><%= stats.completed %></div><div class="small muted">Quests</div></div>
+            <div><div class="big-num" style="font-size:2.4rem"><%= stats.hours %></div><div class="small muted">Hours</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h4 style="margin:0"><%- icon('trophy', 18, '#FFC421') %> Achievements</h4><a class="small" href="/achievements">All</a></div>
+          <% if (badges.length) { %><div class="tag-list"><% badges.forEach(b => { %><span class="chip" title="<%= b.description %>"><%- icon(b.icon, 14, b.color) %> <%= b.name %></span><% }) %></div>
+          <% } else { %><p class="small muted" style="margin:0">Complete your first Quest to unlock badges.</p><% } %>
+        </div>
+        <div class="card">
+          <div class="card-head"><h4 style="margin:0"><%- icon('flag', 18, '#12C9AE') %> Completed Quests</h4><a class="small" href="/quest-log#completed">Log</a></div>
+          <% if (completed.length) { %>
+            <div class="timeline"><% completed.forEach(r => { %><a class="tl-item" href="/quests/<%= r.quest_id %>" style="color:var(--text)"><span class="ico"><%- icon(r.category_icon || 'star', 16, r.category_color || '#12C9AE') %></span><div><b><%= r.title %></b><small><%= fmtShortDate(r.start_at) %> · <%= r.verified_hours %>h</small></div></a><% }) %></div>
+          <% } else { %><p class="small muted" style="margin:0">None yet — your first one is out there.</p><% } %>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

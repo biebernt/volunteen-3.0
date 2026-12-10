@@ -1,0 +1,100 @@
+<%- include('_top', { crumb: 'Quests / Roster' }) %>
+<% const CONSENT = { not_required: '18+', pending: 'Consent pending', verified: 'Consent verified', rejected: 'Consent rejected' };
+   const count = (s) => rows.filter(r => s.includes(r.status)).length;
+   const c = q.category_color || '#12C9AE';
+   const csrf = `<input type="hidden" name="_csrf" value="${csrfToken}">`;
+   const actBtn = (id, action, label, cls = '') => `<form method="post" action="/hq/registrations/${id}/${action}" class="inline">${csrf}<button class="btn btn-sm ${cls}" type="submit">${label}</button></form>`; %>
+<a href="/hq/quests" class="small muted">← All Quests</a>
+<div class="q-hero" style="margin-top:12px;min-height:200px;--c:<%= c %>">
+  <div class="bg"><% if (q.cover_path) { %><img src="<%= q.cover_path %>" alt=""><% } else { %><div class="cover-fallback" style="--c:<%= c %>"><%- icon(q.category_icon || 'star', 110, c) %></div><% } %></div>
+  <div class="inner">
+    <div class="row wrap"><span class="status s-<%= q.status %>"><%= q.status %></span><span class="chip cat" style="--c:<%= c %>"><%- icon(q.category_icon || 'star', 12, c) %> <%= q.category_name %></span><% if (q.requires_approval) { %><span class="chip">Approval required</span><% } %><% if (q.requires_guardian_consent) { %><span class="chip">Guardian consent</span><% } %><span class="chip">Ages <%= q.min_age %>+</span></div>
+    <h1 style="font-size:clamp(1.8rem,3.4vw,2.8rem)"><%= q.title %></h1>
+    <p class="muted" style="margin:0"><%= fmtDate(q.start_at) %> · <%= fmtTime(q.start_at) %>–<%= fmtTime(q.end_at) %> · <%= q.location %> · <%= q.partner_name || 'VOLUNTEEN' %></p>
+  </div>
+</div>
+
+<div class="row wrap between" style="margin:18px 0">
+  <div class="btn-row">
+    <a class="btn btn-sm" href="/quests/<%= q.id %>" target="_blank">Preview briefing ↗</a>
+    <a class="btn btn-sm" href="/hq/quests/<%= q.id %>/registrations.csv"><%- icon('download', 14, '#22C55E') %> Roster CSV</a>
+    <% if (isAdmin) { %><a class="btn btn-sm" href="/hq/quests/<%= q.id %>/edit">Edit Quest</a>
+    <form method="post" action="/hq/quests/<%= q.id %>/duplicate" class="inline"><%- csrf %><button class="btn btn-sm btn-ghost" type="submit">Duplicate</button></form><% } %>
+  </div>
+  <% if (isAdmin) { %>
+  <div class="btn-row">
+    <% const st = (to, label, cls, confirm) => `<form method="post" action="/hq/quests/${q.id}/status" class="inline"${confirm ? ` data-confirm="${confirm}"` : ''}>${csrf}<input type="hidden" name="status" value="${to}"><button class="btn btn-sm ${cls}" type="submit">${label}</button></form>`; %>
+    <% if (q.status === 'draft' && !started) { %><%- st('published', 'Publish', 'btn-primary') %><% } %>
+    <% if (q.status === 'published') { %><%- st('draft', 'Unpublish', '') %><%- st('closed', 'Close registrations', '', 'Close this Quest to new registrations?') %><% } %>
+    <% if (q.status === 'closed' && !started) { %><%- st('published', 'Reopen', 'btn-teal') %><% } %>
+    <% if (!['cancelled'].includes(q.status) && !started) { %><%- st('cancelled', 'Cancel Quest', 'btn-danger', 'Cancel this Quest? All registered volunteers will be notified.') %><% } %>
+    <form method="post" action="/hq/quests/<%= q.id %>/delete" class="inline" data-confirm="Delete this Quest permanently? Registrations will be removed."><%- csrf %><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+  </div>
+  <% } %>
+</div>
+
+<div class="grid g-4" style="margin-bottom:18px">
+  <div class="card stat"><div class="label">Spots taken</div><div class="value"><%= q.taken %><span class="dim" style="font-size:1.3rem"> / <%= q.capacity %></span></div><div class="xp thin gold" style="margin-top:8px"><span data-w="<%= Math.min(100, Math.round(q.taken / q.capacity * 100)) %>" style="width:0"></span></div></div>
+  <div class="card stat"><div class="label">Pending · waitlist</div><div class="value"><%= count(['pending']) %> · <%= count(['waitlisted']) %></div></div>
+  <div class="card stat"><div class="label">Attended (to validate)</div><div class="value"><%= count(['attended']) %></div></div>
+  <div class="card stat"><div class="label">Validated</div><div class="value"><%= count(['completed']) %></div><div class="sub"><%= rows.filter(r => r.status === 'completed').reduce((a, r) => a + (r.verified_hours || 0), 0) %>h verified</div></div>
+</div>
+
+<% if (started && count(['approved'])) { %>
+  <div class="alert alert-info" style="margin-bottom:14px"><%- icon('users', 16, '#93C5FD') %><span>This Quest has started. Mark each confirmed volunteer as <b>attended</b> or <b>no-show</b>, then validate their hours. Only validated participation counts toward achievements.</span></div>
+<% } else if (!started) { %>
+  <div class="alert alert-info" style="margin-bottom:14px"><span>Attendance and validation unlock once the Quest starts (<%= fmtDate(q.start_at) %>, <%= fmtTime(q.start_at) %>).</span></div>
+<% } %>
+<% if (started && count(['attended'])) { %>
+  <form method="post" action="/hq/quests/<%= q.id %>/validate-attended" class="card tight row wrap between" style="margin-bottom:14px;border-color:rgba(255,196,33,.4)" data-confirm="Validate all <%= count(['attended']) %> attended volunteers with <%= q.planned_hours %>h each?">
+    <%- csrf %>
+    <span><%- icon('trophy', 18, '#FFC421') %> <b><%= count(['attended']) %></b> attended volunteer(s) are waiting for validation.</span>
+    <button class="btn btn-sm btn-gold" type="submit">Validate all with <%= q.planned_hours %>h</button>
+  </form>
+<% } %>
+
+<% if (rows.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Volunteer</th><th>Age · consent</th><th>Guardian contact</th><th>Applied</th><th>Status</th><th class="num">Actions</th></tr></thead>
+    <tbody>
+    <% rows.forEach(r => { const age = ageFrom(r.birthdate); const minor = age !== null && age < 18; %>
+      <tr>
+        <td><a class="person" href="/hq/members/<%= r.user_id %>" style="color:var(--text)"><%- include('../partials/avatar', { who: r, size: 'sm' }) %><span><b><%= r.first_name %> <%= r.last_name %></b><small>@<%= r.username %> · LV<%= r.level %></small></span></a>
+          <% if (r.motivation) { %><div class="small muted" style="margin-top:6px;max-width:320px">“<%= r.motivation %>”</div><% } %></td>
+        <td class="small"><%= age ?? '—' %><% if (minor) { %><br><span class="status s-<%= r.guardian_consent %>"><%= CONSENT[r.guardian_consent] %></span><% } %></td>
+        <td class="small"><% if (minor) { %><%= r.guardian_name || '—' %><br><span class="dim"><%= r.guardian_phone || r.guardian_email || '' %></span><% } else { %><span class="dim">—</span><% } %></td>
+        <td class="small muted"><%= fmtStamp(r.created_at) %></td>
+        <td><span class="status s-<%= r.status %>"><%= r.status.replace('_', '-') %></span>
+          <% if (r.status === 'completed') { %><div class="small" style="margin-top:4px"><b><%= r.verified_hours %>h</b> · <%= r.quest_role %><br><span class="dim">by <%= r.verifier || 'HQ' %></span></div><% } %>
+          <% if (r.admin_note && ['rejected','cancelled'].includes(r.status)) { %><div class="small dim" style="margin-top:4px"><%= r.admin_note %></div><% } %></td>
+        <td><div class="action-cell">
+          <% if (r.status === 'pending') { %><%- actBtn(r.id, 'approve', 'Approve', 'btn-teal') %><%- actBtn(r.id, 'waitlist', 'Waitlist') %><% } %>
+          <% if (r.status === 'waitlisted' || r.status === 'rejected') { %><%- actBtn(r.id, 'approve', 'Approve', 'btn-teal') %><% } %>
+          <% if (['pending','waitlisted'].includes(r.status) || (r.status === 'approved' && !started)) { %>
+            <details class="inline-panel"><summary class="btn btn-sm btn-ghost">Reject…</summary>
+              <form method="post" action="/hq/registrations/<%= r.id %>/reject" style="margin-top:6px"><%- csrf %><input name="note" maxlength="300" placeholder="Kind note to member (optional)" style="padding:6px 8px;font-size:.82rem"><button class="btn btn-sm btn-danger" type="submit">Reject</button></form>
+            </details>
+          <% } %>
+          <% if (r.status === 'approved' && !started) { %><%- actBtn(r.id, 'waitlist', 'Waitlist') %><% } %>
+          <% if (started && ['approved','no_show'].includes(r.status)) { %><%- actBtn(r.id, 'attend', 'Attended', 'btn-teal') %><% } %>
+          <% if (started && ['approved','attended'].includes(r.status)) { %><%- actBtn(r.id, 'no_show', 'No-show') %><% } %>
+          <% if (started && ['approved','attended'].includes(r.status)) { %>
+            <form method="post" action="/hq/registrations/<%= r.id %>/validate" class="inline">
+              <%- csrf %>
+              <input type="number" name="hours" value="<%= q.planned_hours %>" min="0.25" max="24" step="0.25" aria-label="Verified hours" required>
+              <select name="role" aria-label="Role in this Quest"><option value="participant" <%= r.quest_role === 'participant' ? 'selected' : '' %>>Participant</option><option value="organizer" <%= r.quest_role === 'organizer' ? 'selected' : '' %>>Helped organize</option><option value="leader" <%= r.quest_role === 'leader' ? 'selected' : '' %>>Led the Quest</option></select>
+              <button class="btn btn-sm btn-gold" type="submit">Validate</button>
+            </form>
+          <% } %>
+          <% if (r.status === 'completed') { %><form method="post" action="/hq/registrations/<%= r.id %>/unvalidate" class="inline" data-confirm="Undo this validation? Hours and auto-badges will be recalculated."><%- csrf %><button class="btn btn-sm btn-ghost" type="submit">Undo validation</button></form><% } %>
+        </div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+  <%- include('../partials/empty', { ico: 'users', heading: 'No registrations yet', text: q.status === 'published' ? 'Members can now discover and join this Quest from the Explorer.' : 'Publish the Quest so members can find it.' }) %>
+<% } %>
+<%- include('_bottom') %>

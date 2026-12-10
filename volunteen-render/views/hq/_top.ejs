@@ -1,0 +1,44 @@
+<%- include('../partials/head') %>
+<body>
+<% const navItem = (href, label, ico, color, n, exact) => { const on = exact ? (path === href || path === href + '/') : path.startsWith(href); return `<a href="${href}" class="${on ? 'active' : ''}">${icon(ico, 16, color)} ${label}${n ? `<span class="n">${n}</span>` : ''}</a>`; }; %>
+<div class="hq-body">
+  <aside class="hq-side" id="hq-side" aria-label="HQ navigation">
+    <a class="brand" href="/hq"><img src="/static/img/logo.png" alt="" width="34" height="28">VOLUNTEEN <span class="tag">HQ</span></a>
+    <nav class="hq-nav">
+      <%- navItem('/hq', 'Overview', 'home', '#12C9AE', 0, true) %>
+      <div class="group">Operations</div>
+      <%- navItem('/hq/quests', 'Quests', 'flag', '#FF1F7E') %>
+      <%- navItem('/hq/registrations', 'Applications', 'list', '#FFC421', counts.pending) %>
+      <%- navItem('/hq/members', 'Members', 'users', '#3B82F6', counts.consents_pending) %>
+      <%- navItem('/hq/partners', 'Partners', 'hands', '#8B5CF6') %>
+      <div class="group">Community</div>
+      <%- navItem('/hq/badges', 'Achievements &amp; levels', 'trophy', '#FFC421') %>
+      <div class="group">Intelligence</div>
+      <%- navItem('/hq/analytics', 'Impact &amp; analytics', 'chart', '#22C55E') %>
+      <%- navItem('/hq/activity', 'Activity log', 'clock', '#9AA3C9') %>
+      <% if (isAdmin) { %>
+        <div class="group">Admin</div>
+        <%- navItem('/hq/content', 'Site content &amp; settings', 'gear', '#9AA3C9') %>
+      <% } %>
+      <div class="group">Switch</div>
+      <a href="/dashboard"><%- icon('compass', 16, '#12C9AE') %> Member area</a>
+      <a href="/" ><%- icon('star', 16, '#FF1F7E') %> Public site</a>
+    </nav>
+    <div class="me person">
+      <%- include('../partials/avatar', { size: 'sm' }) %>
+      <span style="flex:1;min-width:0"><b><%= user.first_name %> <%= user.last_name %></b><small><%= user.role === 'admin' ? 'Administrator' : 'Supervisor' %></small></span>
+      <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit" title="Log out" aria-label="Log out">⏻</button></form>
+    </div>
+  </aside>
+  <div class="hq-main">
+    <header class="hq-top">
+      <button class="btn btn-sm hq-toggle" data-toggle="#hq-side" aria-label="Open navigation" aria-expanded="false">☰</button>
+      <span class="crumb">HQ <span style="color:var(--line-strong)">/</span> <%= locals.crumb || title %></span>
+      <div style="margin-left:auto" class="row">
+        <% if (counts.to_validate) { %><a class="chip hide-sm" href="/hq/quests?when=past" style="color:var(--gold)"><%- icon('flag', 12, '#FFC421') %> <%= counts.to_validate %> to validate</a><% } %>
+        <% if (isAdmin) { %><a class="btn btn-sm btn-primary" href="/hq/quests/new"><%- icon('plus', 14, '#fff') %> New Quest</a><% } %>
+      </div>
+    </header>
+    <%- include('../partials/flash') %>
+    <main class="hq-content">
+    <% if (hasDemo) { %><div class="alert alert-warn" style="margin-bottom:18px"><span>Sample data is loaded (labelled “sample”). Metrics include it until you <a href="/hq/content">remove it</a>.</span></div><% } %>

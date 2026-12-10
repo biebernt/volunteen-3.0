@@ -1,0 +1,39 @@
+<%- include('_top', { crumb: 'Quests' }) %>
+<% const now = nowLocal(); const qs = (o) => { const p = new URLSearchParams({ status, when, ...o }); [...p.keys()].forEach(k => { if (!p.get(k)) p.delete(k) }); const s = p.toString(); return '/hq/quests' + (s ? '?' + s : ''); }; %>
+<div class="page-head">
+  <div><span class="eyebrow">// Quest management</span><h1>Quests</h1><p>Create, publish and run every mission. Click a Quest to manage its roster.</p></div>
+  <% if (isAdmin) { %><a class="btn btn-primary" href="/hq/quests/new"><%- icon('plus', 14, '#fff') %> New Quest</a><% } %>
+</div>
+
+<div class="row wrap between" style="margin-bottom:16px">
+  <div class="tabs" style="margin:0;border:0">
+    <% [['', 'All'], ['draft', 'Drafts'], ['published', 'Published'], ['closed', 'Closed'], ['cancelled', 'Cancelled']].forEach(t => { %><a href="<%= qs({ status: t[0] }) %>" class="<%= status === t[0] ? 'active' : '' %>"><%= t[1] %></a><% }) %>
+  </div>
+  <div class="cat-pills" style="margin:0">
+    <% [['', 'Any time'], ['upcoming', 'Upcoming'], ['past', 'Past']].forEach(t => { %><a class="cat-pill <%= when === t[0] ? 'active' : '' %>" href="<%= qs({ when: t[0] }) %>"><%= t[1] %></a><% }) %>
+  </div>
+</div>
+
+<% if (quests.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Quest</th><th>When</th><th>Partner</th><th>Spots</th><th>Queue</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% quests.forEach(q => { const past = q.start_at <= now; %>
+      <tr>
+        <td><a class="person" href="/hq/quests/<%= q.id %>/registrations" style="color:var(--text)"><%- icon(q.category_icon || 'star', 26, q.category_color || '#12C9AE') %><span><b><%= q.title %><%= q.featured ? ' ★' : '' %></b><small><%= q.category_name || 'No category' %> · <%= q.location %><%= q.is_demo ? ' · sample' : '' %></small></span></a></td>
+        <td class="small"><%= fmtDate(q.start_at) %><br><span class="dim"><%= fmtTime(q.start_at) %><%= past ? ' · past' : '' %></span></td>
+        <td class="small"><%= q.partner_name || '—' %></td>
+        <td style="min-width:120px"><div class="small"><b><%= q.taken %></b><span class="muted">/<%= q.capacity %></span><%= q.waitlisted ? ' · ' + q.waitlisted + ' waiting' : '' %></div><div class="xp thin" style="margin-top:4px"><span style="width:<%= Math.min(100, Math.round(q.taken / q.capacity * 100)) %>%"></span></div></td>
+        <td><% if (q.pending) { %><span class="pill-count"><%= q.pending %> pending</span><% } else { %><span class="dim small">—</span><% } %></td>
+        <td><span class="status s-<%= q.status %>"><%= q.status %></span></td>
+        <td><div class="action-cell"><a class="btn btn-sm" href="/hq/quests/<%= q.id %>/registrations">Roster</a><% if (isAdmin) { %><a class="btn btn-sm btn-ghost" href="/hq/quests/<%= q.id %>/edit">Edit</a><% } %></div></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+  <%- include('../partials/empty', { ico: 'flag', heading: status || when ? 'No Quests in this view' : 'No Quests yet', text: status || when ? 'Try another filter.' : 'Create your first Quest — save it as a draft, then publish it when it is ready.', cta: isAdmin ? 'Create a Quest' : null, ctaHref: '/hq/quests/new' }) %>
+<% } %>
+<%- include('_bottom') %>

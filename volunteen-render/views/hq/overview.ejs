@@ -1,0 +1,82 @@
+<%- include('_top', { crumb: 'Overview' }) %>
+<% const J = (o) => JSON.stringify(o).replace(/</g, '\\u003c'); %>
+<div class="page-head">
+  <div><span class="eyebrow">// Control center</span><h1>Hey <%= user.first_name %>, here's HQ</h1><p>Every number on this page is calculated live from the database.</p></div>
+  <div class="btn-row"><a class="btn" href="/hq/analytics"><%- icon('chart', 14, '#22C55E') %> Full analytics</a></div>
+</div>
+
+<% if (o.pending || o.consents_pending || o.to_validate || o.drafts) { %>
+<div class="grid g-4" style="margin-bottom:20px">
+  <% [[o.pending, 'applications awaiting review', '/hq/registrations', 'list', '#FFC421'], [o.to_validate, 'participations to validate', '/hq/quests?when=past', 'trophy', '#FF1F7E'], [o.consents_pending, 'guardian consents pending', '/hq/members?consent=pending', 'shield', '#3B82F6'], [o.drafts, 'draft Quests', '/hq/quests?status=draft', 'flag', '#9AA3C9']].filter(x => x[0]).forEach(x => { %>
+    <a class="card tight row" href="<%= x[2] %>" style="color:var(--text);border-color:color-mix(in srgb, <%= x[4] %> 40%, transparent)"><%- icon(x[3], 26, x[4]) %><span><b class="big-num" style="font-size:1.8rem"><%= x[0] %></b> <span class="small muted"><%= x[1] %></span></span><span style="margin-left:auto" class="muted">→</span></a>
+  <% }) %>
+</div>
+<% } %>
+
+<div class="grid g-4">
+  <div class="card stat"><div class="label"><%- icon('users', 16, '#3B82F6') %> Registered members</div><div class="value"><%= o.members %></div><div class="sub"><%= o.active_members %> active in last 90 days</div></div>
+  <div class="card stat"><div class="label"><%- icon('flag', 16, '#FF1F7E') %> Published Quests</div><div class="value"><%= o.published %></div><div class="sub"><%= o.upcoming %> upcoming</div></div>
+  <div class="card stat"><div class="label"><%- icon('trophy', 16, '#FFC421') %> Quests completed</div><div class="value"><%= o.quests_completed %></div><div class="sub"><%= o.completions %> validated participations</div></div>
+  <div class="card stat"><div class="label"><%- icon('clock', 16, '#12C9AE') %> Verified hours</div><div class="value"><%= Math.round(o.hours * 10) / 10 %></div><div class="sub">Validated by HQ</div></div>
+  <div class="card stat"><div class="label"><%- icon('hands', 16, '#8B5CF6') %> Active partners</div><div class="value"><%= o.partners %></div></div>
+  <div class="card stat"><div class="label"><%- icon('prism', 16, '#22C55E') %> Active causes</div><div class="value"><%= o.active_causes %><span class="dim" style="font-size:1.3rem"> / <%= categories.length %></span></div><div class="sub">Categories with live Quests</div></div>
+  <div class="card stat"><div class="label"><%- icon('repeat', 16, '#FF1F7E') %> Retention</div><div class="value"><%= retention.rate === null ? '—' : retention.rate + '%' %></div><div class="sub"><%= retention.returning %> of <%= retention.volunteers %> volunteers came back</div></div>
+  <div class="card stat"><div class="label"><%- icon('users', 16, '#FFC421') %> Attendance rate</div><div class="value"><%= retention.attendanceRate === null ? '—' : retention.attendanceRate + '%' %></div><div class="sub">Showed up vs. no-shows</div></div>
+</div>
+
+<div class="split" style="margin-top:20px">
+  <div class="card">
+    <div class="card-head"><h3>Monthly activity</h3><span class="small muted">Last 6 months</span></div>
+    <div class="chart-box"><canvas data-chart="ch-monthly" aria-label="Monthly registrations and completions chart" role="img"></canvas></div>
+    <script type="application/json" id="ch-monthly"><%- J({ type: 'bar', data: { labels: monthly.map(m => m.label), datasets: [
+      { label: 'Registrations', data: monthly.map(m => m.registrations), backgroundColor: '#3B82F6', borderRadius: 4 },
+      { label: 'Validated completions', data: monthly.map(m => m.completions), backgroundColor: '#12C9AE', borderRadius: 4 },
+      { label: 'New members', data: monthly.map(m => m.signups), backgroundColor: '#FF1F7E', borderRadius: 4 } ] } }) %></script>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Causes</h3><span class="small muted">Registrations</span></div>
+    <% const totalRegs = cats.reduce((a, c) => a + (c.registrations || 0), 0); %>
+    <% if (totalRegs) { %>
+      <div class="chart-box sm"><canvas data-chart="ch-cats" aria-label="Registrations by cause chart" role="img"></canvas></div>
+      <script type="application/json" id="ch-cats"><%- J({ type: 'doughnut', legend: false, data: { labels: cats.map(c => c.name), datasets: [{ data: cats.map(c => c.registrations || 0), backgroundColor: cats.map(c => c.color), borderColor: '#121735', borderWidth: 3 }] } }) %></script>
+      <div class="legend"><% cats.forEach(c => { %><span><i style="background:<%= c.color %>"></i><%= c.name %> · <%= c.registrations || 0 %></span><% }) %></div>
+    <% } else { %>
+      <%- include('../partials/empty', { ico: 'prism', heading: 'No registrations yet', text: 'Once members join Quests, the cause breakdown appears here.' }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid g-2" style="margin-top:20px">
+  <div class="card">
+    <div class="card-head"><h3><%- icon('trophy', 20, '#FFC421') %> Needs validation</h3><a class="small" href="/hq/quests?when=past">All past</a></div>
+    <% if (toValidate.length) { %>
+      <div class="timeline"><% toValidate.forEach(q => { %>
+        <a class="mini-quest" href="/hq/quests/<%= q.id %>/registrations">
+          <div class="date-block"><span class="m"><%= fmtShortDate(q.start_at).split(' ')[0].toUpperCase() %></span><span class="d"><%= Number(q.start_at.slice(8,10)) %></span></div>
+          <div class="grow"><h4><%= q.title %></h4><div class="small muted"><%= q.taken %> volunteer(s) to confirm</div></div>
+          <span class="btn btn-sm btn-gold">Validate</span>
+        </a>
+      <% }) %></div>
+    <% } else { %><p class="muted small" style="margin:0">All caught up — no past Quests waiting for attendance or validation.</p><% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3><%- icon('clock', 20, '#12C9AE') %> Upcoming Quests</h3><a class="small" href="/hq/quests?when=upcoming">All upcoming</a></div>
+    <% if (upcoming.length) { %>
+      <div class="timeline"><% upcoming.forEach(q => { %>
+        <a class="mini-quest" href="/hq/quests/<%= q.id %>/registrations">
+          <div class="date-block"><span class="m"><%= fmtShortDate(q.start_at).split(' ')[0].toUpperCase() %></span><span class="d"><%= Number(q.start_at.slice(8,10)) %></span></div>
+          <div class="grow"><h4><%= q.title %></h4><div class="small muted"><%= fmtTime(q.start_at) %> · <%= q.location %></div><div class="xp thin" style="margin-top:6px"><span data-w="<%= Math.round(q.taken / q.capacity * 100) %>" style="width:0"></span></div></div>
+          <span class="small" style="white-space:nowrap"><b><%= q.taken %></b><span class="muted">/<%= q.capacity %></span></span>
+        </a>
+      <% }) %></div>
+    <% } else { %>
+      <%- include('../partials/empty', { ico: 'flag', heading: 'No upcoming Quests', text: 'Create and publish a Quest so members can discover it.', cta: isAdmin ? 'Create a Quest' : null, ctaHref: '/hq/quests/new' }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-head"><h3><%- icon('bolt', 20, '#FF1F7E') %> Recent activity</h3><a class="small" href="/hq/activity">Full log</a></div>
+  <%- include('_activity', { items: activity }) %>
+</div>
+<%- include('_bottom', { charts: true }) %>

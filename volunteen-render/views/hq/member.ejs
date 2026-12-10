@@ -1,0 +1,131 @@
+<%- include('_top', { crumb: 'Members / ' + m.first_name }) %>
+<% const CONSENT = { not_required: 'Not required (18+)', pending: 'Pending', verified: 'Verified', rejected: 'Rejected' };
+   const LABEL = { approved: 'Approved', pending: 'Pending', waitlisted: 'Waitlisted', attended: 'Attended', completed: 'Completed', cancelled: 'Cancelled', rejected: 'Rejected', no_show: 'No-show', expired: 'Expired' };
+   const all = [...log.upcoming, ...log.progress, ...log.completed, ...log.closed].sort((a, b) => b.start_at.localeCompare(a.start_at));
+   const minor = age !== null && age < 18; %>
+<a href="/hq/members" class="small muted">← All members</a>
+<div class="welcome" style="margin:14px 0 20px">
+  <%- include('../partials/avatar', { who: m, size: 'lg' }) %>
+  <div>
+    <span class="eyebrow">@<%= m.username %> · <%= m.role %><%= m.is_demo ? ' · sample data' : '' %></span>
+    <h1><%= m.first_name %> <%= m.last_name %></h1>
+    <div class="row wrap" style="margin-top:10px">
+      <span class="level-badge"><%- icon(LEVELS[level].icon, 16, '#FFC421') %> LV<%= level %> · <%= LEVELS[level].name %></span>
+      <span class="status s-<%= m.status %>"><%= m.status %></span>
+      <% if (minor) { %><span class="chip" style="color:var(--gold)">Minor · age <%= age %></span><% } %>
+    </div>
+  </div>
+  <div class="grid g-3" style="gap:10px;text-align:center;min-width:260px">
+    <div><div class="big-num" style="font-size:2.2rem"><%= s.completed %></div><div class="small muted">Quests</div></div>
+    <div><div class="big-num" style="font-size:2.2rem"><%= s.hours %></div><div class="small muted">Hours</div></div>
+    <div><div class="big-num" style="font-size:2.2rem"><%= badges.length %></div><div class="small muted">Badges</div></div>
+  </div>
+</div>
+
+<div class="split">
+  <div class="stack">
+    <div class="card">
+      <h3><%- icon('list', 20, '#12C9AE') %> Volunteering history</h3>
+      <% if (all.length) { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Quest</th><th>Date</th><th>Role</th><th class="num">Hours</th><th>Status</th></tr></thead>
+          <tbody><% all.forEach(r => { %>
+            <tr>
+              <td><a href="/hq/quests/<%= r.quest_id %>/registrations"><%= r.title %></a><br><small class="dim"><%= r.category_name %><%= r.partner_name ? ' · ' + r.partner_name : '' %></small></td>
+              <td class="small"><%= fmtDate(r.start_at) %></td>
+              <td class="small"><%= r.quest_role %></td>
+              <td class="num"><%= r.verified_hours ?? '—' %></td>
+              <td><span class="status s-<%= r.status %>"><%= LABEL[r.status] || r.status %></span></td>
+            </tr>
+          <% }) %></tbody>
+        </table>
+      </div>
+      <% } else { %><p class="muted small" style="margin:0">No registrations yet.</p><% } %>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3><%- icon('trophy', 20, '#FFC421') %> Achievements</h3></div>
+      <% if (badges.length) { %>
+        <div class="timeline">
+          <% badges.forEach(b => { %>
+            <div class="tl-item">
+              <span class="ico"><%- icon(b.icon, 18, b.color) %></span>
+              <div style="flex:1"><b><%= b.name %></b><small><%= fmtStamp(b.awarded_at) %> · <%= b.awarded_by ? 'Awarded by ' + (b.awarder || 'HQ') : 'Auto-earned' %><%= b.note ? ' · “' + b.note + '”' : '' %></small></div>
+              <% if (isAdmin && b.awarded_by) { %>
+                <form method="post" action="/hq/members/<%= m.id %>/badges/<%= b.id %>/revoke" class="inline" data-confirm="Revoke <%= b.name %>?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-sm btn-ghost" type="submit">Revoke</button></form>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %><p class="muted small">No badges yet.</p><% } %>
+      <% if (isAdmin && manual.length) { %>
+        <form method="post" action="/hq/members/<%= m.id %>/badges" class="form" style="margin-top:16px;border-top:1px solid var(--line);padding-top:16px">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <h4 style="margin:0">Recognize this member</h4>
+          <p class="small muted" style="margin:0">Recognition badges reward responsibility, collaboration and positive contributions — not hours.</p>
+          <div class="grid g-2" style="gap:12px">
+            <div class="field"><label for="b-id">Badge</label><select id="b-id" name="badge_id"><% manual.forEach(b => { %><option value="<%= b.id %>"><%= b.name %> — <%= b.description %></option><% }) %></select></div>
+            <div class="field"><label for="b-note">Note to member (optional)</label><input id="b-note" name="note" maxlength="200" placeholder="What did they do well?"></div>
+          </div>
+          <div><button class="btn btn-gold" type="submit"><%- icon('trophy', 14, '#2A1D00') %> Award badge</button></div>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <aside class="stack">
+    <div class="card corner">
+      <h4><%- icon('lock', 18, '#FF1F7E') %> Private details <span class="dim small" style="text-transform:none;font-family:var(--font-body);font-weight:400">· HQ only</span></h4>
+      <div class="kv" style="margin-top:12px">
+        <div><div><div class="k">Email</div><div class="v"><%= m.email %></div></div></div>
+        <div><div><div class="k">Date of birth</div><div class="v"><%= m.birthdate ? fmtDate(m.birthdate) + ' (' + age + ')' : '—' %></div></div></div>
+        <div><div><div class="k">General location</div><div class="v"><%= m.location_general || '—' %></div></div></div>
+        <div><div><div class="k">Joined · last login</div><div class="v small"><%= fmtStamp(m.created_at) %> · <%= m.last_login_at ? timeAgo(m.last_login_at) : 'never' %></div></div></div>
+        <% if (m.bio) { %><div><div><div class="k">Bio</div><div class="small" style="color:#D8DCF5"><%= m.bio %></div></div></div><% } %>
+        <% if (m.interests) { %><div><div><div class="k">Interests</div><div class="small"><%= m.interests %></div></div></div><% } %>
+      </div>
+    </div>
+
+    <div class="card" style="<%= m.guardian_consent === 'pending' ? 'border-color:rgba(255,196,33,.5)' : '' %>">
+      <h4><%- icon('shield', 18, '#FFC421') %> Guardian consent</h4>
+      <p style="margin:8px 0"><span class="status s-<%= m.guardian_consent %>"><%= CONSENT[m.guardian_consent] %></span><% if (m.guardian_consent_at) { %> <span class="small dim">updated <%= fmtStamp(m.guardian_consent_at) %></span><% } %></p>
+      <% if (m.guardian_consent !== 'not_required') { %>
+        <div class="kv small" style="margin-bottom:12px">
+          <div><div><div class="k">Guardian</div><div class="v"><%= m.guardian_name || '—' %></div></div></div>
+          <div><div><div class="k">Email</div><div class="v"><%= m.guardian_email || '—' %></div></div></div>
+          <div><div><div class="k">Phone</div><div class="v"><%= m.guardian_phone || '—' %></div></div></div>
+        </div>
+        <% if (isAdmin) { %>
+          <form method="post" action="/hq/members/<%= m.id %>/consent" class="form" style="gap:10px">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field"><label for="c-method">How was it verified?</label><input id="c-method" name="method" maxlength="120" placeholder="e.g. Signed form received, phone call with guardian"></div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-teal" name="consent" value="verified" type="submit">Mark verified</button>
+              <button class="btn btn-sm btn-danger" name="consent" value="rejected" type="submit">Reject</button>
+              <% if (m.guardian_consent !== 'pending') { %><button class="btn btn-sm" name="consent" value="pending" type="submit">Reset to pending</button><% } %>
+            </div>
+          </form>
+        <% } %>
+      <% } else { %><p class="small muted" style="margin:0">Adult member — no guardian consent needed.</p><% } %>
+    </div>
+
+    <% if (isAdmin && m.id !== user.id) { %>
+    <div class="card">
+      <h4><%- icon('gear', 18, '#9AA3C9') %> Account management</h4>
+      <form method="post" action="/hq/members/<%= m.id %>/role" class="row" style="margin:12px 0">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <select name="role" aria-label="Role"><% ['member','supervisor','admin'].forEach(r => { %><option value="<%= r %>" <%= m.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select>
+        <button class="btn btn-sm" type="submit">Set role</button>
+      </form>
+      <p class="small dim" style="margin:0 0 12px">Staff roles are limited to adults (18+).</p>
+      <form method="post" action="/hq/members/<%= m.id %>/status" class="inline" data-confirm="<%= m.status === 'active' ? 'Suspend this account? They will be signed out immediately.' : 'Reactivate this account?' %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="status" value="<%= m.status === 'active' ? 'suspended' : 'active' %>">
+        <button class="btn btn-sm <%= m.status === 'active' ? 'btn-danger' : 'btn-teal' %>" type="submit"><%= m.status === 'active' ? 'Suspend account' : 'Reactivate account' %></button>
+      </form>
+    </div>
+    <% } %>
+  </aside>
+</div>
+<%- include('_bottom') %>

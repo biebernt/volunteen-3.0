@@ -1,0 +1,12 @@
+<%# usage: include('../partials/field', {name, label, type, value, errors, hint, attrs, rows}) %>
+<% const _err = errors && errors[name]; const _t = locals.type || 'text'; %>
+<div class="field<%= _err ? ' has-error' : '' %>">
+  <label for="f-<%= name %>"><%= label %></label>
+  <% if (_t === 'textarea') { %>
+    <textarea id="f-<%= name %>" name="<%= name %>" rows="<%= locals.rows || 4 %>" <%- locals.attrs || '' %>><%= value == null ? '' : value %></textarea>
+  <% } else { %>
+    <input id="f-<%= name %>" type="<%= _t %>" name="<%= name %>" value="<%= value == null ? '' : value %>" <%- locals.attrs || '' %>>
+  <% } %>
+  <% if (locals.hint) { %><span class="hint"><%= hint %></span><% } %>
+  <% if (_err) { %><span class="error" role="alert"><%= _err %></span><% } %>
+</div>

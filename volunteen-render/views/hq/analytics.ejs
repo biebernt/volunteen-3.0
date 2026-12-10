@@ -1,0 +1,97 @@
+<%- include('_top', { crumb: 'Impact & analytics' }) %>
+<% const J = (o) => JSON.stringify(o).replace(/</g, '\\u003c'); const maxReg = Math.max(1, ...cats.map(c => c.registrations || 0));
+   const lvlColors = ['#6B739A','#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E']; const lc = Object.fromEntries(levelCounts.map(l => [l.level, l.n]));
+   const rs = retention.regStatus; const totalRegs = Object.values(rs).reduce((a, b) => a + b, 0); %>
+<div class="page-head">
+  <div><span class="eyebrow">// Organizational intelligence</span><h1>Impact &amp; analytics</h1><p>Live from validated records. Hours count only after HQ validation.</p></div>
+  <div class="btn-row">
+    <% [['monthly','Monthly'],['categories','Causes'],['partners','Partners'],['completions','Completions']].forEach(r => { %><a class="btn btn-sm" href="/hq/reports/<%= r[0] %>.csv"><%- icon('download', 14, '#22C55E') %> <%= r[1] %> CSV</a><% }) %>
+  </div>
+</div>
+
+<div class="grid g-4">
+  <div class="card stat"><div class="label"><%- icon('clock', 16, '#12C9AE') %> Total verified hours</div><div class="value"><%= Math.round(o.hours * 10) / 10 %></div></div>
+  <div class="card stat"><div class="label"><%- icon('flag', 16, '#FF1F7E') %> Quests completed</div><div class="value"><%= o.quests_completed %></div><div class="sub"><%= o.completions %> validated participations</div></div>
+  <div class="card stat"><div class="label"><%- icon('users', 16, '#3B82F6') %> Unique volunteers</div><div class="value"><%= retention.volunteers %></div><div class="sub">With at least one validated Quest</div></div>
+  <div class="card stat"><div class="label"><%- icon('hands', 16, '#8B5CF6') %> Active partners</div><div class="value"><%= o.partners %></div></div>
+</div>
+
+<div class="card glow" style="margin-top:20px">
+  <div class="grid g-3" style="align-items:center">
+    <div>
+      <span class="eyebrow">// Key indicator</span>
+      <h2 style="margin:0">Member retention</h2>
+      <p class="muted small">Share of volunteers who came back for at least a second validated Quest.</p>
+      <div class="big-num grad-text" style="font-size:5rem"><%= retention.rate === null ? '—' : retention.rate + '%' %></div>
+      <p class="small muted" style="margin:0"><b style="color:var(--text)"><%= retention.returning %></b> returning of <b style="color:var(--text)"><%= retention.volunteers %></b> volunteers</p>
+    </div>
+    <div style="grid-column:span 2">
+      <h4 class="small muted" style="font-family:var(--font-body);text-transform:none;font-weight:600">Volunteers by number of validated Quests</h4>
+      <% if (retention.volunteers) { %>
+        <div class="chart-box sm"><canvas data-chart="ch-ret" role="img" aria-label="Retention distribution chart"></canvas></div>
+        <script type="application/json" id="ch-ret"><%- J({ type: 'bar', legend: false, data: { labels: Object.keys(retention.distribution).map(k => k + (k === '1' ? ' Quest' : ' Quests')), datasets: [{ label: 'Volunteers', data: Object.values(retention.distribution), backgroundColor: ['#6B739A', '#12C9AE', '#3B82F6', '#FF1F7E'], borderRadius: 6 }] } }) %></script>
+      <% } else { %><div class="empty" style="padding:30px">Retention appears once volunteers have validated Quests.</div><% } %>
+    </div>
+  </div>
+</div>
+
+<div class="grid g-2" style="margin-top:20px">
+  <div class="card">
+    <div class="card-head"><h3>Verified hours per month</h3><span class="small muted">12 months · by Quest date</span></div>
+    <div class="chart-box"><canvas data-chart="ch-hours" role="img" aria-label="Verified hours per month"></canvas></div>
+    <script type="application/json" id="ch-hours"><%- J({ type: 'line', data: { labels: monthly.map(m => m.label), datasets: [{ label: 'Verified hours', data: monthly.map(m => m.hours), borderColor: '#12C9AE', backgroundColor: 'rgba(18,201,174,.15)', fill: true, tension: .35, pointRadius: 3 }] } }) %></script>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Member participation</h3><span class="small muted">12 months</span></div>
+    <div class="chart-box"><canvas data-chart="ch-part" role="img" aria-label="Monthly participation"></canvas></div>
+    <script type="application/json" id="ch-part"><%- J({ type: 'bar', data: { labels: monthly.map(m => m.label), datasets: [
+      { label: 'Unique volunteers', data: monthly.map(m => m.volunteers), backgroundColor: '#FF1F7E', borderRadius: 4 },
+      { label: 'Validated completions', data: monthly.map(m => m.completions), backgroundColor: '#FFC421', borderRadius: 4 },
+      { label: 'New members', data: monthly.map(m => m.signups), backgroundColor: '#3B82F6', borderRadius: 4 } ] } }) %></script>
+  </div>
+</div>
+
+<div class="grid g-2" style="margin-top:20px">
+  <div class="card">
+    <h3>Most popular causes</h3>
+    <div class="bar-list" style="margin-top:12px">
+      <% cats.forEach(c => { %>
+        <div class="bl-row"><span class="row" style="gap:8px"><%- icon(c.icon, 16, c.color) %> <span class="small"><%= c.name %></span></span><div class="bl-track"><span style="width:<%= Math.round((c.registrations || 0) / maxReg * 100) %>%;background:<%= c.color %>"></span></div><b class="small" style="text-align:right"><%= c.registrations || 0 %></b></div>
+      <% }) %>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table><thead><tr><th>Cause</th><th class="num">Quests</th><th class="num">Completions</th><th class="num">Hours</th></tr></thead>
+      <tbody><% cats.forEach(c => { %><tr><td><%= c.name %></td><td class="num"><%= c.quests %></td><td class="num"><%= c.completions || 0 %></td><td class="num"><%= Math.round(c.hours * 10) / 10 %></td></tr><% }) %></tbody></table>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <h3>Registration funnel</h3>
+      <% if (totalRegs) { %>
+        <div class="bar-list" style="margin-top:12px">
+          <% [['Pending','pending','#F59E0B'],['Approved','approved','#22C55E'],['Waitlisted','waitlisted','#3B82F6'],['Attended','attended','#12C9AE'],['Completed','completed','#FFC421'],['No-show','no_show','#F43F5E'],['Cancelled','cancelled','#6B739A'],['Rejected','rejected','#9F1239']].forEach(s => { %>
+            <div class="bl-row"><span class="small"><%= s[0] %></span><div class="bl-track"><span style="width:<%= Math.round((rs[s[1]] || 0) / totalRegs * 100) %>%;background:<%= s[2] %>"></span></div><b class="small" style="text-align:right"><%= rs[s[1]] || 0 %></b></div>
+          <% }) %>
+        </div>
+        <p class="small muted" style="margin:14px 0 0">Attendance rate: <b style="color:var(--text)"><%= retention.attendanceRate === null ? '—' : retention.attendanceRate + '%' %></b></p>
+      <% } else { %><p class="small muted">No registrations yet.</p><% } %>
+    </div>
+    <div class="card">
+      <h3>Members by level</h3>
+      <div class="bar-list" style="margin-top:12px">
+        <% const maxL = Math.max(1, ...LEVELS.map(l => lc[l.n] || 0)); LEVELS.forEach(l => { %>
+          <div class="bl-row"><span class="row small" style="gap:8px"><%- icon(l.icon, 14, lvlColors[l.n]) %> <%= l.name %></span><div class="bl-track"><span style="width:<%= Math.round((lc[l.n] || 0) / maxL * 100) %>%;background:<%= lvlColors[l.n] %>"></span></div><b class="small" style="text-align:right"><%= lc[l.n] || 0 %></b></div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px">
+  <div class="card-head"><h3>Partner organizations</h3><a class="small" href="/hq/partners">Manage</a></div>
+  <% if (partners.length) { %>
+  <div class="table-wrap"><table><thead><tr><th>Partner</th><th>Status</th><th class="num">Quests</th><th class="num">Completions</th><th class="num">Verified hours</th></tr></thead>
+    <tbody><% partners.forEach(p => { %><tr><td><a href="/hq/partners/<%= p.id %>"><%= p.name %></a></td><td><span class="status s-<%= p.status %>"><%= p.status %></span></td><td class="num"><%= p.quests %></td><td class="num"><%= p.completions || 0 %></td><td class="num"><%= Math.round(p.hours * 10) / 10 %></td></tr><% }) %></tbody></table></div>
+  <% } else { %><p class="small muted" style="margin:0">No partners recorded yet.</p><% } %>
+</div>
+<%- include('_bottom', { charts: true }) %>

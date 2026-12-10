@@ -1,0 +1,71 @@
+<%- include('../partials/head') %>
+<body>
+<%- include('../partials/nav') %>
+<% const LABEL = { approved: "You're in", pending: 'Pending review', waitlisted: 'Waiting list', attended: 'Attended · awaiting validation', completed: 'Completed', cancelled: 'Cancelled', rejected: 'Not approved', no_show: 'Absent', expired: 'Expired' };
+   const ROLE = { participant: 'Participant', organizer: 'Organizer', leader: 'Quest lead' };
+   const tabs = [['upcoming', 'Upcoming', log.upcoming], ['progress', 'In progress', log.progress], ['completed', 'Completed', log.completed], ['closed', 'Cancelled & withdrawn', log.closed]]; %>
+<main class="page">
+  <div class="container">
+    <div class="page-head">
+      <div><span class="eyebrow">// Quest Log</span><h1>Your volunteering history</h1><p>Every Quest you've joined, from sign-up to validated impact.</p></div>
+      <div class="row wrap">
+        <span class="chip"><%- icon('flag', 14, '#12C9AE') %> <%= stats.completed %> completed</span>
+        <span class="chip"><%- icon('clock', 14, '#FF1F7E') %> <%= stats.hours %>h verified</span>
+      </div>
+    </div>
+
+    <div class="tabs" data-tabs role="tablist">
+      <% tabs.forEach((t, i) => { %><button type="button" role="tab" data-tab="<%= t[0] %>" class="<%= i === 0 ? 'active' : '' %>"><%= t[1] %> <span class="count"><%= t[2].length %></span></button><% }) %>
+    </div>
+
+    <% tabs.forEach((t, i) => { %>
+      <section class="tab-panel" id="<%= t[0] %>" <%= i === 0 ? '' : 'hidden' %>>
+        <% if (!t[2].length) { %>
+          <% const E = { upcoming: ['compass', 'No upcoming Quests', 'Find a mission in the Explorer and accept it to see it here.', 'Explore Quests', '/quests'], progress: ['clock', 'Nothing in progress', 'Quests you are taking part in right now, or waiting for HQ to validate, appear here.'], completed: ['trophy', 'No completed Quests yet', 'Once HQ validates your participation, the Quest lands here with your verified hours.'], closed: ['sprout', 'All clear', 'Cancelled, withdrawn or expired registrations will be listed here.'] }[t[0]]; %>
+          <%- include('../partials/empty', { ico: E[0], heading: E[1], text: E[2], cta: E[3], ctaHref: E[4] }) %>
+        <% } else if (t[0] === 'completed') { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Quest</th><th>Completion date</th><th>Organization</th><th>Role</th><th class="num">Verified hours</th><th>Earned</th><th>Status</th></tr></thead>
+              <tbody>
+              <% t[2].forEach(r => { %>
+                <tr>
+                  <td><a href="/quests/<%= r.quest_id %>" class="person" style="color:var(--text)"><%- icon(r.category_icon || 'star', 22, r.category_color || '#12C9AE') %><span><b><%= r.title %></b><small><%= r.category_name %></small></span></a></td>
+                  <td><%= fmtDate(r.start_at) %><br><small class="dim">Validated <%= fmtStamp(r.verified_at) %></small></td>
+                  <td><%= r.partner_name || 'VOLUNTEEN' %></td>
+                  <td><%= ROLE[r.quest_role] %></td>
+                  <td class="num"><b><%= r.verified_hours %>h</b></td>
+                  <td><% if (r.badges.length) { %><div class="tag-list"><% r.badges.forEach(b => { %><span class="chip" title="<%= b.name %>"><%- icon(b.icon, 12, b.color) %> <%= b.name %></span><% }) %></div><% } else { %><span class="dim">—</span><% } %></td>
+                  <td><span class="status s-completed">Validated</span></td>
+                </tr>
+              <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="timeline">
+            <% t[2].forEach(r => { %>
+              <div class="mini-quest" style="flex-wrap:wrap">
+                <div class="date-block"><span class="m"><%= fmtShortDate(r.start_at).split(' ')[0].toUpperCase() %></span><span class="d"><%= Number(r.start_at.slice(8,10)) %></span></div>
+                <div class="grow">
+                  <h4><a href="/quests/<%= r.quest_id %>" style="color:var(--text)"><%= r.title %></a></h4>
+                  <div class="small muted"><%- icon(r.category_icon || 'star', 12, r.category_color || '#12C9AE') %> <%= r.category_name %> · <%= fmtDate(r.start_at) %>, <%= fmtTime(r.start_at) %> · <%= r.location %><%= r.partner_name ? ' · ' + r.partner_name : '' %></div>
+                  <% if (r.status === 'rejected' && r.admin_note) { %><div class="small dim" style="margin-top:4px">HQ: <%= r.admin_note %></div><% } %>
+                  <% if (r.quest_status === 'cancelled') { %><div class="small dim" style="margin-top:4px">This Quest was cancelled by HQ.</div><% } %>
+                </div>
+                <span class="status s-<%= r.status %>"><%= LABEL[r.status] || r.status %></span>
+                <% if (t[0] === 'upcoming' && canCancel(r, r)) { %>
+                  <form method="post" action="/quests/<%= r.quest_id %>/cancel" class="inline" data-confirm="Cancel your registration for “<%= r.title %>”?">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="back" value="log">
+                    <button class="btn btn-sm btn-danger" type="submit">Cancel</button>
+                  </form>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    <% }) %>
+  </div>
+</main>
+<%- include('../partials/footer') %>

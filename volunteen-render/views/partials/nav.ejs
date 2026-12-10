@@ -1,0 +1,44 @@
+<% if (hasDemo) { %><div class="demo-bar">Demo mode · this site contains sample data for testing. <%= isAdmin ? 'Remove it in HQ → Site content before launch.' : '' %></div><% } %>
+<% if (site.announcement) { %><div class="notice-bar"><%= site.announcement %></div><% } %>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="<%= user ? '/dashboard' : '/' %>"><img src="/static/img/logo.png" alt="" width="40" height="32">VOLUNTEEN</a>
+    <nav class="nav-links" id="nav-links" aria-label="Main">
+      <% if (user) { %>
+        <a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/quests" class="<%= path.startsWith('/quests') ? 'active' : '' %>">Quest Explorer</a>
+        <a href="/quest-log" class="<%= path === '/quest-log' ? 'active' : '' %>">Quest Log</a>
+        <a href="/achievements" class="<%= path === '/achievements' ? 'active' : '' %>">Achievements</a>
+        <a href="/community" class="<%= path === '/community' ? 'active' : '' %>">Community</a>
+      <% } else { %>
+        <a href="/quests" class="<%= path.startsWith('/quests') ? 'active' : '' %>">Explore Quests</a>
+        <a href="/#how" >How it works</a>
+        <a href="/community" class="<%= path === '/community' ? 'active' : '' %>">Community</a>
+        <a href="/about" class="<%= path === '/about' ? 'active' : '' %>">About</a>
+      <% } %>
+    </nav>
+    <div class="nav-right">
+      <% if (user) { %>
+        <% if (isStaff) { %><a class="btn btn-sm btn-gold hide-sm" href="/hq"><%- icon('shield', 14, '#2A1D00') %> HQ</a><% } %>
+        <a class="bell" href="/notifications" aria-label="Notifications<%= unread ? ' (' + unread + ' unread)' : '' %>"><%- icon('bolt', 18, '#EEF1FF') %><% if (unread) { %><span class="dot"><%= unread > 9 ? '9+' : unread %></span><% } %></a>
+        <details class="menu">
+          <summary aria-label="Account menu"><%- include('avatar') %></summary>
+          <div class="menu-panel">
+            <div class="menu-head"><b><%= user.first_name %> <%= user.last_name %></b><br><small class="muted">@<%= user.username %> · <%= LEVELS[user.level].name %></small></div>
+            <hr>
+            <a href="/profile">My profile</a>
+            <a href="/profile#security">Account &amp; security</a>
+            <% if (isStaff) { %><a href="/hq">VOLUNTEEN HQ</a><% } %>
+            <hr>
+            <form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Log out</button></form>
+          </div>
+        </details>
+      <% } else { %>
+        <a class="btn btn-sm btn-ghost hide-sm" href="/login">Log in</a>
+        <a class="btn btn-sm btn-primary" href="/join">Join</a>
+      <% } %>
+      <button class="nav-toggle" data-toggle="#nav-links" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+<%- include('flash') %>

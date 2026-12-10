@@ -1,0 +1,48 @@
+<%- include('_top', { crumb: 'Partners / ' + (p.id ? 'Edit' : 'New') }) %>
+<% const v = (k) => p[k] == null ? '' : p[k]; const ro = !isAdmin ? 'disabled' : ''; %>
+<a href="/hq/partners" class="small muted">← All partners</a>
+<div class="page-head" style="margin-top:10px">
+  <div><span class="eyebrow">// Partner</span><h1><%= p.id ? p.name : 'Add a partner organization' %></h1><% if (!isAdmin) { %><p>Read-only view. Admins can edit partner records.</p><% } %></div>
+</div>
+<% if (Object.keys(errors).length) { %><div class="alert alert-error" role="alert" style="margin-bottom:18px">Please fix the highlighted fields.</div><% } %>
+<div class="split">
+  <form method="post" action="<%= p.id ? '/hq/partners/' + p.id : '/hq/partners' %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" class="card form" novalidate>
+    <fieldset <%= ro %> class="form">
+      <%- include('../partials/field', { name: 'name', label: 'Organization name *', value: v('name'), attrs: 'required maxlength="120"' }) %>
+      <%- include('../partials/field', { name: 'description', label: 'Description', type: 'textarea', value: v('description'), attrs: 'maxlength="2000"' }) %>
+      <div class="grid g-2" style="gap:14px">
+        <%- include('../partials/field', { name: 'location', label: 'Location', value: v('location'), attrs: 'maxlength="160"' }) %>
+        <div class="field"><label for="f-status">Partnership status</label><select id="f-status" name="status"><% ['prospect','active','paused','ended'].forEach(s => { %><option value="<%= s %>" <%= p.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+        <%- include('../partials/field', { name: 'contact_name', label: 'Contact person', value: v('contact_name'), attrs: 'maxlength="100"' }) %>
+        <%- include('../partials/field', { name: 'contact_email', label: 'Contact email', type: 'email', value: v('contact_email'), attrs: 'maxlength="160"' }) %>
+        <%- include('../partials/field', { name: 'contact_phone', label: 'Contact phone', type: 'tel', value: v('contact_phone'), attrs: 'maxlength="30"' }) %>
+        <%- include('../partials/field', { name: 'website', label: 'Website', type: 'url', value: v('website'), attrs: 'maxlength="200" placeholder="https://"' }) %>
+      </div>
+      <div class="field<%= errors.logo ? ' has-error' : '' %>">
+        <label>Logo</label>
+        <img id="logo-prev" src="<%= p.logo_path || '' %>" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:16px;background:#fff" <%= p.logo_path ? '' : 'hidden' %>>
+        <input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="#logo-prev" aria-label="Logo">
+        <span class="hint">Square image, max 3 MB.</span>
+        <% if (errors.logo) { %><span class="error"><%= errors.logo %></span><% } %>
+        <% if (p.logo_path) { %><label class="check small"><input type="checkbox" name="remove_logo"> Remove current logo</label><% } %>
+      </div>
+      <% if (isAdmin) { %><div class="form-actions"><button class="btn btn-primary" type="submit">Save partner</button></div><% } %>
+    </fieldset>
+  </form>
+  <aside class="stack">
+    <div class="card">
+      <h4><%- icon('flag', 18, '#FF1F7E') %> Associated Quests</h4>
+      <% if (quests.length) { %>
+        <div class="timeline" style="margin-top:10px"><% quests.forEach(q => { %><a class="tl-item" href="/hq/quests/<%= q.id %>/registrations" style="color:var(--text)"><div style="flex:1"><b><%= q.title %></b><small><%= fmtDate(q.start_at) %></small></div><span class="status s-<%= q.status %>"><%= q.status %></span></a><% }) %></div>
+      <% } else { %><p class="small muted" style="margin:0"><%= p.id ? 'No Quests linked yet.' : 'Save the partner, then assign it in a Quest.' %></p><% } %>
+    </div>
+    <% if (isAdmin && p.id) { %>
+      <form method="post" action="/hq/partners/<%= p.id %>/delete" class="card tight" data-confirm="Remove this partner? Its Quests stay, without a partner.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <p class="small muted" style="margin:0 0 10px">Ending a partnership? Prefer setting the status to <b>ended</b> to keep the history.</p>
+        <button class="btn btn-sm btn-danger" type="submit">Delete partner</button>
+      </form>
+    <% } %>
+  </aside>
+</div>
+<%- include('_bottom') %>

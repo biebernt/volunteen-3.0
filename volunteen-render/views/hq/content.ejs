@@ -1,0 +1,48 @@
+<%- include('_top', { crumb: 'Site content' }) %>
+<% const fld = (k, label, opts = {}) => ({ name: k, label, value: site[k], errors, ...opts }); %>
+<div class="page-head"><div><span class="eyebrow">// Platform content</span><h1>Site content &amp; settings</h1><p>Text shown on the public website, plus participation limits.</p></div></div>
+<form method="post" action="/hq/content" class="split" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="stack">
+    <div class="card form">
+      <h3 style="margin:0">Home &amp; about</h3>
+      <%- include('../partials/field', fld('announcement', 'Announcement bar', { hint: 'Optional banner at the top of every page. Leave empty to hide.', attrs: 'maxlength="240"' })) %>
+      <%- include('../partials/field', fld('hero_title', 'Hero title *', { attrs: 'maxlength="120" required' })) %>
+      <%- include('../partials/field', fld('hero_subtitle', 'Hero subtitle', { type: 'textarea', rows: 3, attrs: 'maxlength="400"' })) %>
+      <%- include('../partials/field', fld('mission', 'Mission *', { type: 'textarea', rows: 3, attrs: 'maxlength="800" required' })) %>
+      <%- include('../partials/field', fld('vision', 'Vision', { type: 'textarea', rows: 3, attrs: 'maxlength="800"' })) %>
+      <%- include('../partials/field', fld('values', 'Values', { hint: 'Separate with a vertical bar: Impact first|Safety and care|…', attrs: 'maxlength="400"' })) %>
+      <%- include('../partials/field', fld('difference', 'What makes us different', { type: 'textarea', rows: 3, attrs: 'maxlength="800"' })) %>
+    </div>
+    <div class="card form">
+      <h3 style="margin:0">Contact &amp; social</h3>
+      <div class="grid g-2" style="gap:14px">
+        <%- include('../partials/field', fld('contact_email', 'Contact email', { type: 'email', attrs: 'maxlength="160"' })) %>
+        <%- include('../partials/field', fld('contact_location', 'City / base', { attrs: 'maxlength="160"' })) %>
+        <%- include('../partials/field', fld('social_instagram', 'Instagram URL', { type: 'url', attrs: 'maxlength="200" placeholder="https://instagram.com/…"' })) %>
+        <%- include('../partials/field', fld('social_tiktok', 'TikTok URL', { type: 'url', attrs: 'maxlength="200"' })) %>
+        <%- include('../partials/field', fld('social_linkedin', 'LinkedIn URL', { type: 'url', attrs: 'maxlength="200"' })) %>
+      </div>
+      <p class="small dim" style="margin:0">Empty links are hidden from the footer.</p>
+    </div>
+  </div>
+  <aside class="stack sticky">
+    <div class="card form">
+      <h4 style="margin:0">Participation limits</h4>
+      <%- include('../partials/field', { name: 'max_active_registrations', label: 'Max upcoming Quests per member', type: 'number', value: settings.max_active_registrations, errors, hint: 'Keeps participation healthy and spots fair. 1–10.', attrs: 'min="1" max="10"' }) %>
+      <p class="small muted" style="margin:0">Minimum member age: <b><%= settings.min_member_age %></b> · Guardian consent below age <b><%= settings.adult_age %></b>. Change these in the database settings table if your policy changes.</p>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Save content</button></div>
+    </div>
+  </aside>
+</form>
+
+<div class="card" style="margin-top:20px;border-color:rgba(244,63,94,.35)">
+  <h3><%- icon('gear', 20, '#F43F5E') %> Sample data</h3>
+  <% if (demo.users || demo.quests || demo.partners) { %>
+    <p class="muted">This database contains sample records for testing: <b><%= demo.users %></b> users, <b><%= demo.quests %></b> Quests, <b><%= demo.partners %></b> partners. They are flagged <code>is_demo</code> and are labelled “sample” in HQ. Remove them before launch so metrics reflect only real activity.</p>
+    <form method="post" action="/hq/demo/remove" class="inline" data-confirm="Permanently delete all sample users, Quests and partners (and their registrations)?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn btn-danger" type="submit">Remove all sample data</button></form>
+  <% } else { %>
+    <p class="muted" style="margin:0">No sample data. Every record here is real.</p>
+  <% } %>
+</div>
+<%- include('_bottom') %>

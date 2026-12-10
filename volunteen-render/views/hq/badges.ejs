@@ -1,0 +1,40 @@
+<%- include('_top', { crumb: 'Achievements' }) %>
+<% const RULE = { quests_completed: (b) => `Complete ${b.criteria_value} Quest${b.criteria_value > 1 ? 's' : ''}`, distinct_categories: (b) => `Quests in ${b.criteria_value} different causes`, category_completed: (b) => `${b.criteria_value} ${b.category_name || ''} Quest${b.criteria_value > 1 ? 's' : ''}`, organizer: () => 'Helped organize a Quest', leader: () => 'Led a Quest', returning: (b) => `Returned for Quest #${b.criteria_value}`, manual: () => 'Awarded by HQ' };
+   const lvlColors = ['#9AA3C9','#22C55E','#12C9AE','#3B82F6','#FFC421','#FF1F7E']; const lc = Object.fromEntries(levelCounts.map(l => [l.level, l.n])); %>
+<div class="page-head">
+  <div><span class="eyebrow">// Gamification</span><h1>Achievements &amp; levels</h1><p>Auto badges are granted only after HQ validates participation. Recognition badges are awarded manually from a member's profile.</p></div>
+  <% if (isAdmin) { %><a class="btn btn-primary" href="/hq/badges/new"><%- icon('plus', 14, '#fff') %> New badge</a><% } %>
+</div>
+
+<div class="card" style="margin-bottom:20px">
+  <h3>Community levels</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+    <% LEVELS.forEach(l => { %>
+      <div class="level-row" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <div class="row"><%- icon(l.icon, 26, lvlColors[l.n]) %><span class="lv" style="width:auto">LV<%= l.n %></span></div>
+        <h4><%= l.name %></h4><p><%= l.rule %></p>
+        <span class="big-num" style="font-size:2rem"><%= lc[l.n] || 0 %></span><span class="small dim" style="margin-top:-8px">members</span>
+      </div>
+    <% }) %>
+  </div>
+  <p class="small dim" style="margin:14px 0 0">Levels 4–5 are reached when HQ validates a member with the “Helped organize” or “Led the Quest” role on the roster.</p>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Badge</th><th>Rule</th><th>Type</th><th class="num">Holders</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    <% badges.forEach(b => { %>
+      <tr>
+        <td><div class="person"><%- icon(b.icon, 28, b.color) %><span><b><%= b.name %></b><small><%= b.description %></small></span></div></td>
+        <td class="small"><%= (RULE[b.criteria_type] || (() => b.criteria_type))(b) %></td>
+        <td><span class="chip"><%= b.criteria_type === 'manual' ? 'Recognition' : 'Automatic' %></span></td>
+        <td class="num"><%= b.holders %></td>
+        <td><span class="status <%= b.active ? 's-active' : 's-closed' %>"><%= b.active ? 'active' : 'inactive' %></span></td>
+        <td><% if (isAdmin) { %><a class="btn btn-sm btn-ghost" href="/hq/badges/<%= b.id %>/edit">Edit</a><% } %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('_bottom') %>
